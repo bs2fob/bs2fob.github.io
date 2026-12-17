@@ -16,6 +16,35 @@
     }
    ],
    "comments": []
+  },
+  {
+   "id": 2,
+   "title": "img2img skills",
+   "date": "2026-12-18 06:22",
+   "pin": false,
+   "blocks": [
+    {
+     "f": "board/raw/1-00002_01_mxs2faqn.webp",
+     "name": "clipboard.png",
+     "size": 111238
+    },
+    {
+     "f": "board/raw/1-00002_02_mxs2fcpy.webp",
+     "name": "clipboard.png",
+     "size": 354374
+    },
+    {
+     "f": "board/raw/1-00002_03_mxs2ff11.webp",
+     "name": "clipboard.png",
+     "size": 553430
+    },
+    {
+     "f": "board/raw/1-00002_04_mxs2fhew.webp",
+     "name": "clipboard.png",
+     "size": 464258
+    }
+   ],
+   "comments": []
   }
  ]
 }
