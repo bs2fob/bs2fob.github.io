@@ -144,6 +144,28 @@ function attHtml(b){
   if(k==='md')return '<div class="bd-att"><div class="md-doc" data-f="'+esc(b.f)+'" data-src="'+esc(f)+'"></div><a class="bd-an bd-pdfl" data-f="'+esc(b.f)+'" href="'+esc(f)+'" download="'+nm+'">MD · '+nm+' · '+L('내려받기','Download')+'</a></div>';
   return '<div class="bd-att"><a class="bd-file" data-f="'+esc(b.f)+'" href="'+esc(f)+'" download="'+nm+'">'+(k==='zip'?'ZIP':L('파일','File'))+' · '+nm+' '+L('내려받기','Download')+'</a></div>';
 }
+// 첨부 이미지 확대. 화면 맞춤 → 원본 크기(화면보다 클 때) → 닫기
+let zoomEl=null;
+function zoomClose(){if(zoomEl){zoomEl.hidden=true;zoomEl.classList.remove('full');}}
+function zoomClick(e){
+  const im=zoomEl.firstChild,r=im.getBoundingClientRect();
+  if(e.target!==im||zoomEl.classList.contains('full')||im.naturalWidth<=Math.ceil(r.width))return zoomClose();
+  const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  zoomEl.classList.add('full');
+  zoomEl.scrollLeft=im.offsetLeft+x*im.offsetWidth-zoomEl.clientWidth/2;
+  zoomEl.scrollTop=im.offsetTop+y*im.offsetHeight-zoomEl.clientHeight/2;
+}
+function zoomOpen(im){
+  if(!zoomEl){
+    zoomEl=document.createElement('div');zoomEl.className='bd-zoom';zoomEl.hidden=true;zoomEl.innerHTML='<img alt="">';
+    document.body.appendChild(zoomEl);
+    zoomEl.addEventListener('click',zoomClick);
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')zoomClose();});
+    window.addEventListener('popstate',zoomClose);
+  }
+  zoomEl.classList.remove('full');
+  zoomEl.firstChild.src=im.currentSrc||im.src;zoomEl.hidden=false;
+}
 function textHtml(t){return String(t).split(/\n{2,}/).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('');}
 function depth(p,c){let d=0,x=c;while(x.parent){x=(p.comments||[]).find(y=>y.id===x.parent);if(!x)break;d++;}return d;}
 function commentsHtml(p){
@@ -331,6 +353,7 @@ async function clip(){
 function onClick(e){
   const s=e.target.closest('[data-sub]');if(s){cur=s.dataset.sub;mode='list';pg=0;view=null;edit=null;pend=[];render();load(cur).then(render);return;}
   const r=e.target.closest('.bd-row');if(r){view=+r.dataset.id;mode='view';replyTo=null;render();window.scrollTo(0,0);return;}
+  if(mode==='view'&&e.target.matches('.bd-att>img')){if(e.target.naturalWidth)zoomOpen(e.target);return;}
   const g=e.target.closest('[data-pg]');if(g){pg=+g.dataset.pg;render();return;}
   const a=e.target.closest('[data-act]');if(!a)return;
   const act=a.dataset.act,i=+a.dataset.i;

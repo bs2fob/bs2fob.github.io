@@ -35,7 +35,12 @@ html[lang="en"] .bd-vb p{text-justify:auto}
 .bd-lname-in{flex:1}.bd-lurl-in{flex:2;font-family:'Courier New',monospace!important}
 .bd-att{position:relative;margin:0 0 14px}
 .bd-att img{display:block;max-width:100%;border-radius:4px}
-.bd-att>img{margin:0 auto}
+.bd-att>img{margin:0 auto;cursor:zoom-in}
+.bd-eblocks .bd-att>img{cursor:auto}
+.bd-zoom{position:fixed;inset:0;z-index:60;display:flex;overflow:auto;overscroll-behavior:contain;background:rgba(0,0,0,.9);cursor:zoom-out}
+.bd-zoom[hidden]{display:none}
+.bd-zoom img{flex:none;margin:auto;max-width:95vw;max-height:95vh;max-height:95dvh;border-radius:4px;cursor:zoom-in}
+.bd-zoom.full img{max-width:none;max-height:none;border-radius:0;cursor:zoom-out}
 .bd-att audio{width:100%}
 .bd-an{font-family:'Courier New',monospace;font-size:8.050px;line-height:1.4;color:var(--text3);margin-top:4px}
 .bd-pdf{display:block;width:100%;height:80vh;border:1px solid var(--border2);border-radius:4px;background:#fff}
