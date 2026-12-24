@@ -232,10 +232,14 @@ def write_heads(root, posts):
 
 TABS = [
     ("write", "작문", "Writing"),
-    ("vox", "복스", "Vox"),
-    ("snap", "스냅", "Snap"),
 ]
 STATIC_RE = re.compile(r"<!--static-index-->.*?<!--/static-index-->", re.S)
+
+
+# 탭이 있는 글만 목록·피드·사이트맵에 싣는다
+def listed_posts(posts):
+    keys = [t[0] for t in TABS]
+    return [p for p in posts if p.get("tab", "write") in keys]
 
 
 # 연작은 번호순, 나머지는 최신순
@@ -362,8 +366,9 @@ def write_shares(root, posts):
             with io.open(os.path.join(folder, name), "w", encoding="utf-8", newline="\n") as f:
                 f.write(build_share(root, post, lang))
     for name in os.listdir(folder):
-        if name not in keep:
-            os.remove(os.path.join(folder, name))
+        path = os.path.join(folder, name)
+        if name not in keep and os.path.isfile(path):
+            os.remove(path)
     print("s/  (%d 개)" % len(keep))
 
 
@@ -382,14 +387,15 @@ def main():
     if bad:
         print("타임스탬프 해석 실패: %s" % ", ".join(str(b) for b in bad))
 
-    write(root, "feed.ko.xml", build_feed(posts, "ko"))
-    write(root, "feed.en.xml", build_feed(posts, "en"))
-    write(root, "sitemap.xml", build_sitemap(posts))
+    listed = listed_posts(posts)
+    write(root, "feed.ko.xml", build_feed(listed, "ko"))
+    write(root, "feed.en.xml", build_feed(listed, "en"))
+    write(root, "sitemap.xml", build_sitemap(listed))
     write_shares(root, posts)
     write_heads(root, posts)
     write(root, "llms.txt", build_llms(posts))
     write_static_index(root, posts)
-    print("글 %d 편" % len(posts))
+    print("글 %d 편, 목록 %d 편" % (len(posts), len(listed)))
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@
 <link>https://bs2fob.com/</link>
 <description>확보된 거점</description>
 <language>ko-kr</language>
-<lastBuildDate>Thu, 26 Nov 2026 18:51:00 +0900</lastBuildDate>
+<lastBuildDate>Thu, 24 Dec 2026 17:50:00 +0900</lastBuildDate>
 <atom:link href="https://bs2fob.com/feed.ko.xml" rel="self" type="application/rss+xml"/>
 <item>
 <title>거버닝과 핸들링</title>
@@ -50,41 +50,6 @@
 <description>몸과 자의식과 2차 표상으로 산자를 가르면.. 영역이 바뀌어도 다층 제어 구조가 그대로 동작하는 것이 보인다.</description>
 </item>
 <item>
-<title>그놈의 에테르</title>
-<link>https://bs2fob.com/p/26w394v084_vox0003.ko.html</link>
-<guid isPermaLink="true">https://bs2fob.com/p/26w394v084_vox0003.ko.html</guid>
-<pubDate>Thu, 24 Sep 2026 08:40:00 +0900</pubDate>
-<description>에테르의 시원에서 출발해.. 마술을 없애려던 요구가 에테르 없이 시공간으로 채워지고 중력자와 나비에-스토크스 두 갈래로 갈라지는 데까지 간 문답.</description>
-</item>
-<item>
-<title>지켜야 할 인지, 뽑아야 할 인지</title>
-<link>https://bs2fob.com/p/26w394v053_vox0002.ko.html</link>
-<guid isPermaLink="true">https://bs2fob.com/p/26w394v053_vox0002.ko.html</guid>
-<pubDate>Thu, 24 Sep 2026 05:30:00 +0900</pubDate>
-<description>수명의 천장을 묻는 데서 출발해.. 몸은 교체되어도 인지는 원본으로 남고 권한은 인지로 걸러져야 한다는 데까지 간 문답.</description>
-</item>
-<item>
-<title>시간에서 질량까지</title>
-<link>https://bs2fob.com/p/26w393v174_vox0001.ko.html</link>
-<guid isPermaLink="true">https://bs2fob.com/p/26w393v174_vox0001.ko.html</guid>
-<pubDate>Wed, 23 Sep 2026 17:40:00 +0900</pubDate>
-<description>물리량의 정의 순서를 묻는 데서 출발해.. 질량이 공간상 정지된 시간 속 진동수라는 데까지 간 문답.</description>
-</item>
-<item>
-<title>LDL 동맥경화 apoB</title>
-<link>https://bs2fob.com/p/26w393v150_apob.ko.html</link>
-<guid isPermaLink="true">https://bs2fob.com/p/26w393v150_apob.ko.html</guid>
-<pubDate>Wed, 23 Sep 2026 15:00:00 +0900</pubDate>
-<description>콜레스테롤 택배 상자 비유 한 장면.. 상자에 주소가 없다는 데서 출발해 동맥경화를 정하는 변수가 혈중 apoB 입자 수 하나로 모이는 데까지 간다.</description>
-</item>
-<item>
-<title>소금이야기</title>
-<link>https://bs2fob.com/p/26w392v012_salt.ko.html</link>
-<guid isPermaLink="true">https://bs2fob.com/p/26w392v012_salt.ko.html</guid>
-<pubDate>Tue, 22 Sep 2026 01:20:00 +0900</pubDate>
-<description>밴댕이 젓갈 한 통.. 옮겨 담을 통 바닥의 숫자에서 출발해 캔과 포장지를 거쳐 식탁 위의 소금까지 간다.</description>
-</item>
-<item>
 <title>텐서와 JSON</title>
 <link>https://bs2fob.com/p/26w391v173_tensor.ko.html</link>
 <guid isPermaLink="true">https://bs2fob.com/p/26w391v173_tensor.ko.html</guid>
@@ -111,13 +76,6 @@
 <guid isPermaLink="true">https://bs2fob.com/p/26w391v170_axes.ko.html</guid>
 <pubDate>Mon, 21 Sep 2026 17:00:00 +0900</pubDate>
 <description>인지연산의 기본 구성 요소는 축좌표계이다. 축수·축명·단위·좌표.</description>
-</item>
-<item>
-<title>과금기준 필요성</title>
-<link>https://bs2fob.com/p/26w391v162_billing.ko.html</link>
-<guid isPermaLink="true">https://bs2fob.com/p/26w391v162_billing.ko.html</guid>
-<pubDate>Mon, 21 Sep 2026 16:20:00 +0900</pubDate>
-<description>사용률 1퍼센트. 분모가 없는 계기판 한 장에서 출발해 AI 서비스에 바뀌지 않는 과금기준이 필요한 이유를 짚는다.</description>
 </item>
 <item>
 <title>산자의 디폴트 설정</title>
@@ -160,20 +118,6 @@
 <guid isPermaLink="true">https://bs2fob.com/p/26w386v164_abduction.ko.html</guid>
 <pubDate>Sat, 19 Sep 2026 16:40:00 +0900</pubDate>
 <description>가설 공간을 여는 연산은 가추뿐이다. 연역과 귀납은 그 안에서만 작동한다.</description>
-</item>
-<item>
-<title>입자물리학과 확보된거점</title>
-<link>https://bs2fob.com/p/26w386v144_fob.ko.html</link>
-<guid isPermaLink="true">https://bs2fob.com/p/26w386v144_fob.ko.html</guid>
-<pubDate>Sat, 19 Sep 2026 14:40:00 +0900</pubDate>
-<description>박문호 박사 강연의 33분 50초부터 1시간 19분 34초까지. 원자핵의 발견에서 코펜하겐 연구소까지.. 거점이 서고 다음 출발점이 되는 과정.</description>
-</item>
-<item>
-<title>클레이모어 이야기</title>
-<link>https://bs2fob.com/p/26w384v193_claymore.ko.html</link>
-<guid isPermaLink="true">https://bs2fob.com/p/26w384v193_claymore.ko.html</guid>
-<pubDate>Thu, 17 Sep 2026 19:30:00 +0900</pubDate>
-<description>요력을 몇 퍼센트까지 열 것인가. 계기판 하나에서 출발해 식인을 대가로 건 서사의 틀이 어디서 시작되어 어디까지 퍼졌는지 짚는다.</description>
 </item>
 <item>
 <title>확보된 거점</title>
