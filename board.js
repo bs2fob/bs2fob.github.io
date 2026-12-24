@@ -5,7 +5,7 @@ const REPO='https://api.github.com/repos/bs2fob/bs2fob.github.io';
 const BOARDS=[['0','상식기억','Memory'],['1','잡문서고','Essays'],['3','링크스냅','Links'],['2','자작유틸','Utils']];
 const SUBS=[['w','인지공리','Axioms']].concat(BOARDS);
 const PER=15;
-let root=null,adm='',lang='ko',cur='w',wr={},view=null,pg=0,mode='list',data={},sha={},pend=[],edit=null,replyTo=null,busy=false,blobs={};
+let root=null,adm='',lang='ko',cur='w',wr={},view=null,pg=0,mode='list',part='',data={},sha={},pend=[],edit=null,replyTo=null,busy=false,blobs={};
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);}
 function L(ko,en){return lang==='en'?en:ko;}
@@ -130,8 +130,16 @@ function writeRow(p){
   return '<tr class="bd-row bd-wr" data-w="'+esc(p.stamp)+'"><td class="no">'+esc(p.no)+'</td><td>'+(p.series?'<span class="sr">'+esc(p.series)+'</span>':'')+'<span class="ttl">'+esc(p.title)+'</span>'+(p.tag?'<span class="cm">'+esc(p.tag)+'</span>':'')+
     '<div class="ld">'+esc(p.lede)+'</div></td><td class="dt">'+esc(p.date)+'</td></tr>';
 }
+// 인지공리는 연작 번호 앞 두 자리로 부를 가르고, 번호 없는 글은 기타로 모은다
+function partOf(p){return String(p.no||'').split('_')[0];}
+function parts(){return [...new Set((wr.write||[]).map(partOf))].sort((a,b)=>!a-!b||(a<b?-1:1));}
+function partsHtml(){
+  return '<div class="bd-parts">'+parts().map(k=>'<button class="bd-part'+(k===part?' on':'')+'" data-part="'+esc(k)+'">'+(k?L(esc(k)+'부','Part '+esc(k)):L('기타','Etc'))+'</button>').join('')+'</div>';
+}
 function listHtml(){
-  const w=cur==='w',a=w?wr.write||[]:sorted(),pc=Math.max(1,Math.ceil(a.length/PER));pg=Math.min(pg,pc-1);
+  const w=cur==='w';
+  if(w&&!parts().includes(part))part=parts()[0]||'';
+  const a=w?(wr.write||[]).filter(p=>partOf(p)===part):sorted(),pc=Math.max(1,Math.ceil(a.length/PER));pg=Math.min(pg,pc-1);
   const rows=a.slice(pg*PER,pg*PER+PER).map(p=>{
     if(w)return writeRow(p);
     const c=(p.comments||[]).length;
@@ -139,7 +147,7 @@ function listHtml(){
   }).join('');
   let nav='';
   if(pc>1){nav='<div class="bd-nav">'+(pg>0?'<span data-pg="'+(pg-1)+'">'+L('이전','Prev')+'</span>':'');for(let i=0;i<pc;i++)nav+=i===pg?'<b>'+(i+1)+'</b>':'<span data-pg="'+i+'">'+(i+1)+'</span>';nav+=(pg<pc-1?'<span data-pg="'+(pg+1)+'">'+L('다음','Next')+'</span>':'')+'</div>';}
-  return bar()+'<table class="bd-tb"><tr><th class="no">'+L('번호','No.')+'</th><th>'+L('제목','Title')+'</th><th class="dt">'+L('작성일','Date')+'</th></tr>'+
+  return bar()+(w?partsHtml():'')+'<table class="bd-tb"><tr><th class="no">'+L('번호','No.')+'</th><th>'+L('제목','Title')+'</th><th class="dt">'+L('작성일','Date')+'</th></tr>'+
     (rows||'<tr><td colspan="3" class="bd-empty">'+(!w&&!data[cur]?'…':L('글이 없습니다.','No posts.'))+'</td></tr>')+'</table>'+nav+'<div class="bd-msg"></div>';
 }
 function attHtml(b){
@@ -393,7 +401,8 @@ async function clip(){
 }
 
 function onClick(e){
-  const w=e.target.closest('.bd-wr');if(w){wr.onWrite(w.dataset.w,pg);return;}
+  const w=e.target.closest('.bd-wr');if(w){wr.onWrite(w.dataset.w,pg,part);return;}
+  const pt=e.target.closest('[data-part]');if(pt){part=pt.dataset.part;pg=0;render();return;}
   const r=e.target.closest('.bd-row');if(r){view=+r.dataset.id;mode='view';replyTo=null;render();window.scrollTo(0,0);return;}
   if(mode==='view'&&e.target.matches('.bd-att>img')){if(e.target.naturalWidth)zoomOpen(e.target);return;}
   const g=e.target.closest('[data-pg]');if(g){pg=+g.dataset.pg;render();return;}
@@ -453,7 +462,7 @@ function mount(el,opt){
   const stay=root&&root.isConnected;
   adm=opt.admin||'';lang=opt.lang||'ko';wr=opt;
   if(!stay||(!adm&&mode==='form')){mode='list';view=null;edit=null;pend=[];replyTo=null;pg=0;}
-  if(!opt.keep||opt.sub!==cur){cur=opt.sub;mode='list';view=null;edit=null;pend=[];replyTo=null;pg=opt.page||0;}
+  if(!opt.keep||opt.sub!==cur){cur=opt.sub;mode='list';view=null;edit=null;pend=[];replyTo=null;pg=opt.page||0;part=opt.part||'';}
   root=document.createElement('div');root.className='bd';
   el.innerHTML='';el.appendChild(root);
   root.addEventListener('click',onClick);root.addEventListener('change',onChange);
@@ -463,5 +472,5 @@ function mount(el,opt){
   const k=cur,done=()=>{if(k===cur&&mode!=='form')render();};
   if(k!=='w')load(k).then(done,done);
 }
-window.Board={mount,PER,SUBS};
+window.Board={mount,PER,SUBS,partOf};
 })();

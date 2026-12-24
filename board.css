@@ -3,6 +3,10 @@
 .bd-sp{flex:1}
 .bd-btn{white-space:nowrap;display:inline-block;background:none;border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text2);font-family:inherit;font-size:12px;line-height:1.6;padding:3px 12px;cursor:pointer}
 .bd-btn:hover{color:var(--accent);border-color:var(--accent)}
+.bd-parts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.bd-part{background:none;border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text2);font-family:inherit;font-size:13.5px;padding:5px 14px;cursor:pointer}
+.bd-part:hover:not(.on){color:var(--text)}
+.bd-part.on{color:var(--accent);border-color:var(--accent);font-weight:600}
 .bd-tb{width:100%;border-collapse:collapse;font-size:14.5px}
 .bd-tb th{font-size:11.5px;font-weight:600;color:var(--text3);letter-spacing:.06em;text-align:left;padding:8px 6px;border-top:1px solid var(--border2);border-bottom:1px solid var(--border2)}
 .bd-tb td{padding:11px 6px;border-bottom:1px solid var(--border)}

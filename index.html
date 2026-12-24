@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="post.css?v=24">
 <link rel="stylesheet" href="tabula.css?v=30">
-<link rel="stylesheet" href="board.css?v=15">
+<link rel="stylesheet" href="board.css?v=16">
 <link rel="stylesheet" href="mdview.css?v=1">
 <link rel="alternate" type="application/rss+xml" hreflang="ko" title="Bs2FoB (KO)" href="feed.ko.xml">
 <link rel="alternate" type="application/rss+xml" hreflang="en" title="Bs2FoB (EN)" href="feed.en.xml">
@@ -240,7 +240,7 @@
   var posts = null;
   var current = null;
   var tab = DEFAULT_TAB;
-  var page = 0;
+  var page = 0, part = '';
   var cache = {};
   var REPO = 'https://api.github.com/repos/bs2fob/bs2fob.github.io';
   var ADMIN = 'bs2fob-admin';
@@ -508,6 +508,7 @@
     current = post ? post.stamp : null;
     tab = shownTabs().indexOf(state.tab) >= 0 ? state.tab : DEFAULT_TAB;
     page = state.page || 0;
+    if (!post && !state.keep) part = state.part || '';
     home = !!state.home && !post;
     keep = !!state.keep;
 
@@ -606,7 +607,9 @@
   // 목록 버튼은 방문 이력과 무관하게 읽던 글이 놓인 작문 게시판의 쪽으로 간다
   function backToList(){
     var post = current && find(current);
-    var state = { stamp: null, tab: DEFAULT_TAB, page: post ? Math.floor(writings().indexOf(post) / Board.PER) : 0 };
+    var set = post ? Board.partOf(post) : '';
+    var mates = writings().filter(function(p){ return Board.partOf(p) === set; });
+    var state = { stamp: null, tab: DEFAULT_TAB, part: set, page: post ? Math.floor(mates.indexOf(post) / Board.PER) : 0 };
     history.pushState(state, '', location.pathname);
     apply(state);
   }
@@ -647,7 +650,7 @@
     latestEl.innerHTML = '';
     renderTabs();
     if (tab === 'tabula') { Tabula.mount(listEl); return; }
-    Board.mount(listEl, { admin: adminToken(), lang: lang, sub: tab, page: page, keep: keep, open: boardOpen, write: writings().map(writeRow), onWrite: openWrite });
+    Board.mount(listEl, { admin: adminToken(), lang: lang, sub: tab, page: page, part: part, keep: keep, open: boardOpen, write: writings().map(writeRow), onWrite: openWrite });
     boardOpen = null;
     keep = true;
 
@@ -689,10 +692,10 @@
       tag: p.pending || deleting[p.stamp] ? UI[lang].pending : got.fell ? UI[lang].fallback : '' };
   }
 
-  // 글을 열기 전에 보던 쪽을 이력에 남긴다
-  function openWrite(stamp, pg){
+  // 글을 열기 전에 보던 부와 쪽을 이력에 남긴다
+  function openWrite(stamp, pg, set){
     page = pg;
-    history.replaceState({ stamp: null, tab: tab, page: pg, home: home }, '', location.pathname);
+    history.replaceState({ stamp: null, tab: tab, page: pg, part: set, home: home }, '', location.pathname);
     openPost(find(stamp));
   }
 
@@ -1258,7 +1261,7 @@
 <script src="marked.min.js?v=15012"></script>
 <script src="mdview.js?v=1"></script>
 <script src="tabula.js?v=42"></script>
-<script src="board.js?v=26"></script>
+<script src="board.js?v=27"></script>
 <script data-goatcounter="https://bs2fob.goatcounter.com/count"
         data-goatcounter-settings='{"no_onload": true}'
         async src="//gc.zgo.at/count.js"></script>
