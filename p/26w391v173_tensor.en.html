@@ -9,7 +9,7 @@
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="stylesheet" href="../post.css?v=24">
+<link rel="stylesheet" href="../post.css?v=25">
 <!--seo-->
 <link rel="canonical" href="https://bs2fob.com/p/26w391v173_tensor.en.html">
 <link rel="alternate" hreflang="ko" href="https://bs2fob.com/p/26w391v173_tensor.ko.html">
@@ -21,9 +21,9 @@
 <meta property="og:title" content="Tensors and JSON">
 <meta property="og:description" content="In an axis coordinate system, only the coordinates are in focus. JSON is the container that pairs them with axis names and carries them.">
 <meta property="og:url" content="https://bs2fob.com/p/26w391v173_tensor.en.html">
-<meta property="og:image" content="https://bs2fob.com/p/img/26w391v173_rk01.webp">
+<meta property="og:image" content="https://bs2fob.com/p/img/26w391v173_qm01.webp?v=2">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Tensors and JSON", "description": "In an axis coordinate system, only the coordinates are in focus. JSON is the container that pairs them with axis names and carries them.", "inLanguage": "en", "url": "https://bs2fob.com/p/26w391v173_tensor.en.html", "mainEntityOfPage": "https://bs2fob.com/p/26w391v173_tensor.en.html", "image": "https://bs2fob.com/p/img/26w391v173_rk01.webp", "author": {"@type": "Person", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "publisher": {"@type": "Person", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "isPartOf": {"@type": "WebSite", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "datePublished": "2026-09-21T17:30:00+09:00"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Tensors and JSON", "description": "In an axis coordinate system, only the coordinates are in focus. JSON is the container that pairs them with axis names and carries them.", "inLanguage": "en", "url": "https://bs2fob.com/p/26w391v173_tensor.en.html", "mainEntityOfPage": "https://bs2fob.com/p/26w391v173_tensor.en.html", "image": "https://bs2fob.com/p/img/26w391v173_qm01.webp?v=2", "author": {"@type": "Person", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "publisher": {"@type": "Person", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "isPartOf": {"@type": "WebSite", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "datePublished": "2026-09-21T17:30:00+09:00"}</script>
 <!--/seo-->
 </head>
 <body>
@@ -46,31 +46,28 @@
 
     <p>One temperature is written with one number. A quantity like this, with nothing to lay out in a set, is a scalar, and its rank is 0. You can't write the wind with one number. You need a set of them, so much east to west, so much north to south, so much up and down. One set of coordinate values like this, written down after setting up an axis coordinate system, is a vector, and its rank is 1. Lay those sets out in a row and you have a matrix, rank 2. Each further layer raises the rank by one.</p>
     <p>The number of axes sets how many coordinate values go into one set, and it doesn't change the rank. A vector in a 3-axis coordinate system and one in a 768-axis coordinate system both have rank 1. Scalar, vector, and matrix are nicknames for tensors of rank 0, 1, and 2, and tensor is the name for all of them, whatever the rank. This is a name given by looking only at the shape of the layout. The two kinds of tensor part ways over what it takes, besides the shape, to count as a tensor.</p>
-
-    <figure>
-      <img src="img/26w391v173_rk01.webp" alt="One stone, a row of stones, a sheet of rows, a stack of sheets." width="1280" height="548" loading="lazy">
-      <figcaption>One stone, a row of stones, a sheet of rows, a stack of sheets.</figcaption>
+    <figure class="fig" data-fig="rank" data-lang="en">
+      <img src="img/fig_rank.en.webp" alt="One value, a row, a sheet of rows, a stack of sheets. Changing the axis count leaves the rank alone." width="1280" height="640" loading="lazy">
+      <figcaption>One value, a row, a sheet of rows, a stack of sheets. Changing the axis count leaves the rank alone.</figcaption>
     </figure>
 
     <h2 id="tensor-fork">2. Physical tensors and deep learning tensors part ways</h2>
     <p>When people talk about tensors on YouTube and the like these days, they mostly mean the tensors in LLMs. The tensor used in physics is older, and it means something else. That meaning is easiest to see where the written numbers and what they point to come apart. Quantum mechanics, which began with Heisenberg's matrix mechanics, gives us a case. The vector that holds a state is never observed directly. A quantity you can observe is represented by a matrix acting on that vector, and a measurement comes out as one of the values the matrix allows. Change the axes you're using as a reference, and the numbers in the vector and the matrix change together, but the values a measurement can give don't. The numbers change and what they point to stays put. The same idea lies underneath the tensor in physics.</p>
 
     <figure>
-      <img src="img/26w391v173_qm01.webp" alt="The arrow in the fogged box cannot be seen; only after passing the grid does a dot land on one tick." width="1280" height="548" loading="lazy">
+      <img src="img/26w391v173_qm01.webp?v=2" alt="The arrow in the fogged box cannot be seen; only after passing the grid does a dot land on one tick." width="1280" height="548" loading="lazy">
       <figcaption>The arrow in the fogged box cannot be seen; only after passing the grid does a dot land on one tick.</figcaption>
     </figure>
 
     <p>So a tensor in physics is a quantity that points to the same thing even when you change the direction you look from. For that, the written numbers have to change by a fixed agreement. A tensor in deep learning is a table of numbers stacked in several layers. If one spreadsheet is a rank-2 tensor, a stack of those sheets is a rank-3 tensor. A stack like this is often called a three-dimensional tensor, but strictly speaking that's the wrong expression. Deep learning tools also call each of the layers an axis, which tangles things further. In this piece an axis is what fixes the place of a coordinate value within one layer. The 3 isn't the number of axes but the number of times the layout has been repeated, so I write rank-3 tensor.</p>
 
     <p>So what separates the two is neither the rank nor the number of axes. It's whether there's an agreement that has to be kept when you change coordinates. Take the stress tensor, which records how much force falls on each unit of area, for every plane you could cut inside a steel bar, when you press on it. You need one layer for which way the plane faces and one for which way the force acts, so the rank is 2. Both layers use the same three axes, so there are 3×3 coordinate values. Turn the axes at an angle and the values in the nine boxes change. The state of stress inside the bar doesn't change because you turned the axes. You're writing the same state in other axes, so the nine values have to change together by a fixed rule. That's the transformation rule, and in physics a quantity has to follow it to be accepted as a tensor. The coordinate values differ from one coordinate system to another, but they all point to one thing, so a physical tensor isn't tied to any one coordinate system. This is the transformation at the formal level that we saw in <a class="xref" href="26w391v171_transform.en.html" target="_blank" rel="noopener">&lt;Cognitive Axioms 04_2&gt;</a>.</p>
+    <figure class="fig" data-fig="stress" data-lang="en">
+      <img src="img/fig_stress.en.webp" alt="Turn the axes and the written values change; the stress inside the bar does not." width="1280" height="640" loading="lazy">
+      <figcaption>Turn the axes and the written values change; the stress inside the bar does not.</figcaption>
+    </figure>
 
     <p>A deep learning tensor has no such rule attached. One tensor may have batch size, token count, and feature count layered in it, so the number of axes often differs from layer to layer. It's usually called a multidimensional array, and all it shares with the physical tensor is the shape of the layout. This is the tensor that LLMs use.</p>
-
-
-    <figure>
-      <img src="img/26w391v173_js00.webp" alt="A cube that points to the same thing however it turns, and a pile of stacked trays." width="1280" height="548" loading="lazy">
-      <figcaption>A cube that points to the same thing however it turns, and a pile of stacked trays.</figcaption>
-    </figure>
 
     <h2>3. What an LLM tensor is</h2>
     <p>An LLM's tensor has no transformation rule, so nothing guarantees that it points to something that stays the same when you change the axes. All we can be sure of is that places were set up and values were written into them. But setting up places and writing values into them is exactly what an axis coordinate system does. That's why I read an LLM's tensor as a simplified axis coordinate system. An LLM turns each token into a set of numbers and computes with those, and dissolved in the numbers is where the token sits and how it relates to the other tokens.</p>
@@ -79,7 +76,7 @@
     <p>The only thing missing is the axis names. Nothing inside an LLM says what each axis points to. Axis names show up only in the input and output that people put in and take out, and in interpreting them. So an LLM's tensor can be seen as an axis coordinate system with the axis names taken out.</p>
 
     <figure>
-      <img src="img/26w391v173_js01.webp" alt="A grid of drawers with no labels. Many slots, no names." width="1280" height="548" loading="lazy">
+      <img src="img/26w391v173_js01.webp?v=2" alt="A grid of drawers with no labels. Many slots, no names." width="1280" height="548" loading="lazy">
       <figcaption>A grid of drawers with no labels. Many slots, no names.</figcaption>
     </figure>
 
@@ -87,7 +84,7 @@
     <p>If an LLM's tensor is what you get when you take away the axis names and leave the numbers, JSON is what you get when you attach the axis names to the values and send them off together. Someone looking for a room might send <code>{"rent_10k_won": 45, "min_to_station": 7}</code>. There's no separate place to write the unit, so you either put it in the name like this or the two sides settle it beforehand. It's a plain text format, and it's now the most common way for programs to pass data to each other on the web. To hand data over, you have to define what each value is, and to define it you need an axis coordinate system. The two structures JSON has fit this too. An object points to a value by name, and an array points to it by order, with no name. In an axis coordinate system you can likewise point by name and say the rent is 45, or settle on an order and point with (45, 7).</p>
 
     <figure>
-      <img src="img/26w391v173_js02.webp" alt="Putting a name label on each drawer." width="1280" height="548" loading="lazy">
+      <img src="img/26w391v173_js02.webp?v=2" alt="Putting a name label on each drawer." width="1280" height="548" loading="lazy">
       <figcaption>Putting a name label on each drawer.</figcaption>
     </figure>
 
@@ -104,6 +101,7 @@
   <footer class="post-foot">26w391v173_0921 Bs2FoB</footer>
 
 </div>
+<script src="../fig.js?v=1"></script>
 <script>(function(){if(/X11; Linux/.test(navigator.userAgent))return;var s=document.createElement('script');s.async=true;s.src='//gc.zgo.at/count.js';s.dataset.goatcounter='https://bs2fob.goatcounter.com/count';document.body.appendChild(s);})();</script>
 </body>
 </html>

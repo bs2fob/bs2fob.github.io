@@ -17,7 +17,7 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="post.css?v=24">
+<link rel="stylesheet" href="post.css?v=25">
 <link rel="stylesheet" href="tabula.css?v=30">
 <link rel="stylesheet" href="board.css?v=16">
 <link rel="stylesheet" href="mdview.css?v=1">
@@ -799,6 +799,7 @@
       row.appendChild(btns);
     }
     target.appendChild(node);
+    Fig.mount(target);
     if (done) done();
   }
 
@@ -1031,6 +1032,7 @@
     var got = post && pick(post);
     if (!got || editing) return;
     var file = got.v.file;
+    Fig.unmount(bodyEl);
     fetch(file + '?t=' + Date.now()).then(function(r){ return r.text(); }).then(function(raw){
       var segs = rawSegments(raw), paras = rawParas(raw);
       var doc = new DOMParser().parseFromString(raw, 'text/html');
@@ -1260,6 +1262,7 @@
 </script>
 <script src="marked.min.js?v=15012"></script>
 <script src="mdview.js?v=1"></script>
+<script src="fig.js?v=1"></script>
 <script src="tabula.js?v=42"></script>
 <script src="board.js?v=27"></script>
 <script data-goatcounter="https://bs2fob.goatcounter.com/count"

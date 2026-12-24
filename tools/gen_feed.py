@@ -144,9 +144,9 @@ def read_text(root, rel):
         return f.read()
 
 
-# 글 안의 첫 삽화, 없으면 사이트 아이콘
+# 글 안의 첫 삽화(움직이는 그림의 정지 화면은 제외), 없으면 사이트 아이콘
 def first_image(text, rel):
-    m = re.search(r'<img[^>]*\ssrc="([^"]+)"', text or "")
+    m = re.search(r'<img[^>]*\ssrc="(?!img/fig_)([^"]+)"', text or "")
     if not m or m.group(1).startswith(("http:", "https:", "data:")):
         return SITE_URL + "apple-touch-icon.png"
     return SITE_URL + os.path.dirname(rel) + "/" + m.group(1)

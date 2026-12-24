@@ -9,7 +9,7 @@
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="stylesheet" href="../post.css?v=24">
+<link rel="stylesheet" href="../post.css?v=25">
 <!--seo-->
 <link rel="canonical" href="https://bs2fob.com/p/26w391v173_tensor.ko.html">
 <link rel="alternate" hreflang="ko" href="https://bs2fob.com/p/26w391v173_tensor.ko.html">
@@ -21,9 +21,9 @@
 <meta property="og:title" content="텐서와 JSON">
 <meta property="og:description" content="축좌표계의 초점은 좌표값이다. JSON은 축명을 기준으로 좌표값을 쌍으로 엮어 나르는 그릇이다.">
 <meta property="og:url" content="https://bs2fob.com/p/26w391v173_tensor.ko.html">
-<meta property="og:image" content="https://bs2fob.com/p/img/26w391v173_rk01.webp">
+<meta property="og:image" content="https://bs2fob.com/p/img/26w391v173_qm01.webp?v=2">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "텐서와 JSON", "description": "축좌표계의 초점은 좌표값이다. JSON은 축명을 기준으로 좌표값을 쌍으로 엮어 나르는 그릇이다.", "inLanguage": "ko", "url": "https://bs2fob.com/p/26w391v173_tensor.ko.html", "mainEntityOfPage": "https://bs2fob.com/p/26w391v173_tensor.ko.html", "image": "https://bs2fob.com/p/img/26w391v173_rk01.webp", "author": {"@type": "Person", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "publisher": {"@type": "Person", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "isPartOf": {"@type": "WebSite", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "datePublished": "2026-09-21T17:30:00+09:00"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "텐서와 JSON", "description": "축좌표계의 초점은 좌표값이다. JSON은 축명을 기준으로 좌표값을 쌍으로 엮어 나르는 그릇이다.", "inLanguage": "ko", "url": "https://bs2fob.com/p/26w391v173_tensor.ko.html", "mainEntityOfPage": "https://bs2fob.com/p/26w391v173_tensor.ko.html", "image": "https://bs2fob.com/p/img/26w391v173_qm01.webp?v=2", "author": {"@type": "Person", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "publisher": {"@type": "Person", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "isPartOf": {"@type": "WebSite", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "datePublished": "2026-09-21T17:30:00+09:00"}</script>
 <!--/seo-->
 </head>
 <body>
@@ -46,31 +46,28 @@
 
     <p>온도 하나는 숫자 하나로 적힌다. 한 벌로 늘어놓을 것이 없는 이런 양이 스칼라이고 랭크는 0이다. 바람은 숫자 하나로 적을 수 없다. 동서로 얼마.. 남북으로 얼마.. 위아래로 얼마를 한 벌로 적어야 한다. 이렇게 축좌표계를 세우고 적은 좌표값 한 벌이 벡터이고 랭크는 1이다. 그 한 벌을 다시 줄지어 늘어놓으면 행렬이 되고 랭크는 2가 된다. 늘어놓기를 한 번 더 겹칠 때마다 랭크가 하나씩 오른다.</p>
     <p>축수는 한 벌에 담기는 좌표값의 개수를 정하고 랭크는 바꾸지 않는다. 3축좌표계의 벡터든 768축좌표계의 벡터든 랭크는 1이다. 스칼라와 벡터와 행렬은 랭크 0과 1과 2인 텐서에 붙은 별명이고.. 텐서는 랭크가 몇이든 이 전부를 부르는 이름이다. 이것은 늘어놓은 모양만 보고 부른 이름이다. 모양 말고 무엇이 더 있어야 텐서로 치는지에서 두 가지 텐서가 갈라진다.</p>
-
-    <figure>
-      <img src="img/26w391v173_rk01.webp" alt="돌 하나.. 돌 한 줄.. 돌을 줄 세운 판.. 그 판을 겹친 묶음." width="1280" height="548" loading="lazy">
-      <figcaption>돌 하나.. 돌 한 줄.. 돌을 줄 세운 판.. 그 판을 겹친 묶음.</figcaption>
+    <figure class="fig" data-fig="rank" data-lang="ko">
+      <img src="img/fig_rank.ko.webp" alt="값 하나.. 한 줄.. 줄을 늘어놓은 판.. 그 판을 겹친 묶음. 축수를 바꿔도 랭크는 그대로이다." width="1280" height="640" loading="lazy">
+      <figcaption>값 하나.. 한 줄.. 줄을 늘어놓은 판.. 그 판을 겹친 묶음. 축수를 바꿔도 랭크는 그대로이다.</figcaption>
     </figure>
 
     <h2 id="tensor-fork">2. 물리적 텐서와 딥러닝 텐서의 분기</h2>
     <p>요즘 유튜브 같은 데서 말하는 텐서는 대부분 LLM의 텐서이다. 물리학에서 쓰는 텐서는 그보다 오래되었고 뜻도 다르다. 그 뜻은 적힌 숫자와 숫자가 가리키는 것이 따로 노는 장면에서 잘 보인다. 하이젠베르크의 행렬역학에서 시작된 양자역학이 그런 장면을 보여 준다. 상태를 담은 벡터는 직접 관측되지 않고.. 관측할 수 있는 양은 그 벡터에 작용하는 행렬로 표현되고.. 측정값은 그 행렬이 허용하는 값 가운데 하나로 나온다. 여기서 기준이 되는 축을 바꾸면 벡터와 행렬에 적힌 숫자는 함께 달라지지만 나올 수 있는 측정값은 달라지지 않는다. 숫자는 바뀌어도 가리키는 것은 그대로라는 이 생각이 물리학 텐서의 바탕에도 있다.</p>
 
     <figure>
-      <img src="img/26w391v173_qm01.webp" alt="안개 낀 상자 속 화살표는 보이지 않고.. 격자를 거친 뒤에야 눈금 하나에 점이 찍힌다." width="1280" height="548" loading="lazy">
+      <img src="img/26w391v173_qm01.webp?v=2" alt="안개 낀 상자 속 화살표는 보이지 않고.. 격자를 거친 뒤에야 눈금 하나에 점이 찍힌다." width="1280" height="548" loading="lazy">
       <figcaption>안개 낀 상자 속 화살표는 보이지 않고.. 격자를 거친 뒤에야 눈금 하나에 점이 찍힌다.</figcaption>
     </figure>
 
     <p>물리학의 텐서는 이렇게 보는 방향을 바꿔도 같은 것을 가리키는 양이다. 그러려면 적힌 숫자가 정해진 약속대로 바뀌어야 한다. 딥러닝의 텐서는 숫자를 여러 겹으로 쌓아 둔 표이다. 엑셀 시트 한 장이 랭크 2 텐서라면 그 시트를 여러 장 겹친 묶음이 랭크 3 텐서이다. 이런 묶음을 흔히 3차원 텐서라고 부르는데 엄격히 말하면 부적절한 표현이다. 딥러닝 도구에서는 겹 하나하나를 축이라고 부르기도 해서 말이 더 엉킨다. 이 글에서 축은 겹 하나 안에서 좌표값의 자리를 정하는 것이고.. 3은 축의 수가 아니라 늘어놓기를 겹친 횟수이므로 랭크 3 텐서라고 적는다.</p>
 
     <p>그러니 둘을 가르는 것은 랭크도 축수도 아니고.. 좌표를 바꿀 때 지켜야 할 약속이 있느냐이다. 쇠막대를 누를 때 막대 안쪽의 면마다 단위 면적에 얼마의 힘이 걸리는지를 적는 응력 텐서를 보자. 면이 어느 쪽을 향하는지에 한 겹.. 힘이 어느 쪽으로 걸리는지에 한 겹이 필요하므로 랭크는 2이다. 두 겹이 모두 같은 3축을 쓰므로 좌표값은 3×3개이다. 축을 비스듬히 돌리면 아홉 칸에 적힌 값이 달라진다. 축을 돌렸다고 막대 안의 응력 상태가 바뀌지는 않는다. 같은 상태를 다른 축으로 적는 것이므로 아홉 값은 정해진 규칙대로 함께 달라져야 한다. 이 규칙이 변환규칙이다. 물리학에서는 이 규칙을 따라야 텐서로 인정한다. 좌표값은 좌표계마다 달라도 가리키는 것은 하나이므로 물리적 텐서는 좌표계에 매이지 않는다. <a class="xref" href="26w391v171_transform.ko.html" target="_blank" rel="noopener">&lt;인지공리04_2&gt;</a>에서 본 형식 층의 변환이 이것이다.</p>
+    <figure class="fig" data-fig="stress" data-lang="ko">
+      <img src="img/fig_stress.ko.webp" alt="축을 돌리면 적힌 값은 달라져도 막대 안의 응력 상태는 그대로이다." width="1280" height="640" loading="lazy">
+      <figcaption>축을 돌리면 적힌 값은 달라져도 막대 안의 응력 상태는 그대로이다.</figcaption>
+    </figure>
 
     <p>딥러닝의 텐서에는 이런 규칙이 붙어 있지 않다. 묶음 크기와 토큰 수와 특징 수가 한 텐서에 겹쳐 있기도 해서 겹마다 축수가 제각각인 경우가 흔하다. 흔히 다차원 배열이라고 부르는 것이고.. 물리적 텐서와는 늘어놓은 모양만 같다. LLM이 쓰는 것이 이 텐서이다.</p>
-
-
-    <figure>
-      <img src="img/26w391v173_js00.webp" alt="돌려도 같은 것을 가리키는 큐브와.. 판을 여러 장 겹쳐 쌓은 더미." width="1280" height="548" loading="lazy">
-      <figcaption>돌려도 같은 것을 가리키는 큐브와.. 판을 여러 장 겹쳐 쌓은 더미.</figcaption>
-    </figure>
 
     <h2>3. LLM 텐서의 지위</h2>
     <p>LLM의 텐서에는 변환규칙이 없으므로 축을 바꿔도 변하지 않는 무언가를 가리킨다는 보장이 없다. 확실한 것은 자리를 정해 두고 거기에 값을 적었다는 데까지이다. 그런데 자리를 정하고 값을 적는 것이 바로 축좌표계가 하는 일이다. 그래서 필자는 LLM의 텐서를 간소화한 축좌표계로 읽는다. LLM은 토큰을 한 벌의 숫자로 바꿔 놓고 계산하는데.. 숫자들 안에는 그 토큰이 어디에 놓여 있고 다른 토큰들과 어떤 관계에 있는지가 녹아 있다.</p>
@@ -79,7 +76,7 @@
     <p>빠지는 것은 축명 하나이다. LLM 안에는 각 축이 무엇을 가리키는지가 적혀 있지 않다. 축명은 사람이 넣고 받는 입출력과 그것을 해석하는 데서만 나타난다. 그러니 LLM의 텐서는 축좌표계에서 축명을 뺀 것이라고 볼 수 있다.</p>
 
     <figure>
-      <img src="img/26w391v173_js01.webp" alt="이름표 없는 서랍이 격자로 쌓여 있다. 칸은 많고 이름은 없다." width="1280" height="548" loading="lazy">
+      <img src="img/26w391v173_js01.webp?v=2" alt="이름표 없는 서랍이 격자로 쌓여 있다. 칸은 많고 이름은 없다." width="1280" height="548" loading="lazy">
       <figcaption>이름표 없는 서랍이 격자로 쌓여 있다. 칸은 많고 이름은 없다.</figcaption>
     </figure>
 
@@ -87,7 +84,7 @@
     <p>축명을 빼고 숫자만 남긴 것이 LLM의 텐서라면 값에 축명을 붙여 나르게 만든 것이 JSON이다. 방을 구하는 사람이 <code>{"월세_만원": 45, "역까지_분": 7}</code>처럼 적어 보내는 식이다. 단위는 적을 자리가 따로 없어서 이렇게 이름에 함께 적거나 주고받는 쪽이 미리 정해 둔다. 단순한 텍스트 양식인데 지금 웹에서 프로그램끼리 데이터를 주고받을 때는 이것이 가장 흔히 쓰인다. 데이터를 넘기려면 이 값이 무엇인지를 규정해서 넘겨야 하고 규정하려면 축좌표계가 있어야 한다. JSON이 가진 두 구조도 여기에 들어맞는다. 객체는 이름으로 값을 지목하고 배열은 이름 없이 순서로 지목한다. 축좌표계에서도 월세가 45라고 이름으로 짚을 수 있고.. 순서를 정해 두고 (45, 7)처럼 짚을 수도 있다.</p>
 
     <figure>
-      <img src="img/26w391v173_js02.webp" alt="서랍마다 이름표를 붙인다." width="1280" height="548" loading="lazy">
+      <img src="img/26w391v173_js02.webp?v=2" alt="서랍마다 이름표를 붙인다." width="1280" height="548" loading="lazy">
       <figcaption>서랍마다 이름표를 붙인다.</figcaption>
     </figure>
 
@@ -104,6 +101,7 @@
   <footer class="post-foot">26w391v173_0921 Bs2FoB</footer>
 
 </div>
+<script src="../fig.js?v=1"></script>
 <script>(function(){if(/X11; Linux/.test(navigator.userAgent))return;var s=document.createElement('script');s.async=true;s.src='//gc.zgo.at/count.js';s.dataset.goatcounter='https://bs2fob.goatcounter.com/count';document.body.appendChild(s);})();</script>
 </body>
 </html>

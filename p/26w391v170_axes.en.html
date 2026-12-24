@@ -9,7 +9,7 @@
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="stylesheet" href="../post.css?v=24">
+<link rel="stylesheet" href="../post.css?v=25">
 <!--seo-->
 <link rel="canonical" href="https://bs2fob.com/p/26w391v170_axes.en.html">
 <link rel="alternate" hreflang="ko" href="https://bs2fob.com/p/26w391v170_axes.ko.html">
@@ -21,9 +21,9 @@
 <meta property="og:title" content="Axis Coordinate Systems">
 <meta property="og:description" content="The basic component of cognitive computation is the axis coordinate system: number of axes, axis names, units, coordinates.">
 <meta property="og:url" content="https://bs2fob.com/p/26w391v170_axes.en.html">
-<meta property="og:image" content="https://bs2fob.com/p/img/26w391v170_ax00.webp">
+<meta property="og:image" content="https://bs2fob.com/p/img/26w391v170_ax01.webp?v=2">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Axis Coordinate Systems", "description": "The basic component of cognitive computation is the axis coordinate system: number of axes, axis names, units, coordinates.", "inLanguage": "en", "url": "https://bs2fob.com/p/26w391v170_axes.en.html", "mainEntityOfPage": "https://bs2fob.com/p/26w391v170_axes.en.html", "image": "https://bs2fob.com/p/img/26w391v170_ax00.webp", "author": {"@type": "Person", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "publisher": {"@type": "Person", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "isPartOf": {"@type": "WebSite", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "datePublished": "2026-09-21T17:00:00+09:00"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Axis Coordinate Systems", "description": "The basic component of cognitive computation is the axis coordinate system: number of axes, axis names, units, coordinates.", "inLanguage": "en", "url": "https://bs2fob.com/p/26w391v170_axes.en.html", "mainEntityOfPage": "https://bs2fob.com/p/26w391v170_axes.en.html", "image": "https://bs2fob.com/p/img/26w391v170_ax01.webp?v=2", "author": {"@type": "Person", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "publisher": {"@type": "Person", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "isPartOf": {"@type": "WebSite", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "datePublished": "2026-09-21T17:00:00+09:00"}</script>
 <!--/seo-->
 </head>
 <body>
@@ -45,21 +45,20 @@
     <p>Say you're picking a room to move into. Everyone weighs a few things in their head. How much is the rent? How many minutes to the station? How many hours of sun does it get? If you're weighing three things, a room gets written down as three values. Rent, 450,000 won. To the station, 7 minutes. Sun, 5 hours.</p>
     <p>Whether you look at rent in steps of ten thousand won or a thousand depends on the person. Someone on a tight budget looks closely, and someone with money to spare looks loosely. How closely you look is set by your circumstances in picking the room.</p>
     <p>Let's put names on this weighing. Each thing you weigh, like rent or distance, is an axis. The name that tells one axis from another is the axis name, and how many axes there are is the number of axes. The basic marking that sets how closely you look is the unit, and the value you read off by it is the coordinate. The number of axes, the axis names, the units, and the coordinates: let's call the frame that ties these four together an axis coordinate system.</p>
+    <figure class="fig" data-fig="rooms" data-lang="en">
+      <img src="img/fig_rooms.en.webp" alt="Six rooms written on three axes. With coarse ticks, different rooms land on the same values." width="1280" height="640" loading="lazy">
+      <figcaption>Six rooms written on three axes. With coarse ticks, different rooms land on the same values.</figcaption>
+    </figure>
 
     <p>The word dimension, usually rendered in Korean as 차원 (chawon), comes from a Latin word meaning to measure out. The di- comes from a root for splitting apart and the -mension from a root for measuring. I read the two separately. What you've split apart becomes the axes, and what you've measured becomes the coordinates. How many you've split it into is the number of axes, what you call each of them is the axis name, and the marking you need in order to measure is the unit. The four elements of the axis coordinate system came out of taking the word dimension apart like this, and that's why I hold that its accurate rendering in Korean is 축좌표계, the axis coordinate system.</p>
 
     <p class="note">※ The word tensor often goes around with dimension, and its meaning has changed several times. The name comes from tendere, to stretch, and Hamilton first used it for the magnitude of a quaternion. The one who began to use it in something close to today's sense was Voigt, working on elasticity and stress in crystals. The calculus that keeps equations in the same form when you change coordinates was built separately by Ricci and Levi-Civita, and they didn't call it tensors. It was Einstein and Grossmann who put the name tensor on that calculus, and through general relativity it became the standard language of physics. The first usage and the one that settled in later are so far apart that they hardly look related, and even now what the word points to depends on the field. <a class="xref" href="26w391v173_tensor.en.html" target="_blank" rel="noopener">&lt;Cognitive Axioms 04_4&gt;</a> sets today's two main usages side by side.</p>
 
-    <figure>
-      <img src="img/26w391v170_ax00.webp" alt="Rods run across the room cards, each with its own tick spacing." width="1280" height="548" loading="lazy">
-      <figcaption>Rods run across the room cards, each with its own tick spacing.</figcaption>
-    </figure>
-
     <h2>2. Facing a problem to solve</h2>
     <p>A problem that lands in front of you and has to be solved, like picking a room, is what this piece calls the problem at hand. Facing one, you first pick the things to weigh. How many you pick is the number of axes. Next you decide how fine to make the marking on each, which is to say, the unit. To decide on a unit there's something you have to know first. Whether to look at the distance to the station in one-minute or five-minute steps depends on how much time you have to spare in the morning. Only when the marking is set do you measure the thing, and the value becomes the coordinate.</p>
     <p>Picking a medicine, you weigh how well it works, its side effects, and its price. Picking a route, you weigh time and fare. The items change, but you still set up axes, fix a scale, and measure. Weighing and measuring to reach a judgment like this is cognitive computation, and its basic component is the axis coordinate system.</p>
     <figure>
-      <img src="img/26w391v170_ax01.webp" alt="Drawing axes on the drafting table and marking the ticks." width="1280" height="548" loading="lazy">
+      <img src="img/26w391v170_ax01.webp?v=2" alt="Drawing axes on the drafting table and marking the ticks." width="1280" height="548" loading="lazy">
       <figcaption>Drawing axes on the drafting table and marking the ticks.</figcaption>
     </figure>
 
@@ -67,7 +66,7 @@
     <p>After measuring comes action. You do something to bring about the change you want, and then you measure the result again on the same scale. Move in, live there for a month or so, and you find that the seven-minute walk to the station takes ten because of the traffic lights. So you leave home earlier, or the next time you pick a room you set up one more axis, time spent waiting at lights. The new measurement decides your next action and sometimes even changes the axes, so measuring, acting, and measuring again doesn't end after one pass. It goes around.</p>
     <p>Any cognitive computation that doesn't stop at judging but sets out to change something runs this loop. You pick axes to fit the purpose, set a scale on each, measure by it, act on what you measured, and then measure again. Each time around, you get one more foothold for the next round to stand on. The secured foothold that <a class="xref" href="26w376v154_foothold.en.html" target="_blank" rel="noopener">&lt;Cognitive Axioms 01_0&gt;</a> likened to setting anchors in the rock as you climb is this one.</p>
     <figure>
-      <img src="img/26w391v170_ax02.webp" alt="Standing a graduated staff beside a tree and measuring it." width="1280" height="548" loading="lazy">
+      <img src="img/26w391v170_ax02.webp?v=2" alt="Standing a graduated staff beside a tree and measuring it." width="1280" height="548" loading="lazy">
       <figcaption>Standing a graduated staff beside a tree and measuring it.</figcaption>
     </figure>
 
@@ -86,6 +85,7 @@
   <footer class="post-foot">26w391v170_0921 Bs2FoB</footer>
 
 </div>
+<script src="../fig.js?v=1"></script>
 <script>(function(){if(/X11; Linux/.test(navigator.userAgent))return;var s=document.createElement('script');s.async=true;s.src='//gc.zgo.at/count.js';s.dataset.goatcounter='https://bs2fob.goatcounter.com/count';document.body.appendChild(s);})();</script>
 </body>
 </html>
