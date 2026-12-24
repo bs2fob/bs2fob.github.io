@@ -4,7 +4,7 @@
 
 Every post is a static HTML file readable without JavaScript. Korean files end in `.ko.html`, English files in `.en.html`; the Korean text is the original and the English is the author's translation. Series numbers read `set_part` (e.g. `02_3` is set 2, part 3). Machine-readable index: https://bs2fob.com/posts.json
 
-## Writing
+## Cognitive Axioms
 
 - [<Cognitive Axioms 01_0> Established Foothold](https://bs2fob.com/p/26w376v154_foothold.en.html): Finishing is not perfecting. A procedure for deciding what unit of work counts as done. Korean original: https://bs2fob.com/p/26w376v154_foothold.ko.html
 - [<Cognitive Axioms 02_1> Abduction](https://bs2fob.com/p/26w386v164_abduction.en.html): Only abduction opens a hypothesis space. Deduction and induction work inside it. Korean original: https://bs2fob.com/p/26w386v164_abduction.ko.html

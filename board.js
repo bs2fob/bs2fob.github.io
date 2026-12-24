@@ -2,8 +2,8 @@
 // 게시판 탭: 세부 게시판 목록·글 보기·댓글, 관리자 토큰으로 글과 첨부를 사이트 저장소에 쓴다
 (function(){
 const REPO='https://api.github.com/repos/bs2fob/bs2fob.github.io';
-const BOARDS=[['1','자유','Free'],['2','유틸','Utils'],['3','링크','Links'],['0','운영','Notes']];
-const SUBS=[['w','작문','Writing']].concat(BOARDS);
+const BOARDS=[['0','상식기억','Memory'],['1','잡문서고','Essays'],['3','링크스냅','Links'],['2','자작유틸','Utils']];
+const SUBS=[['w','인지공리','Axioms']].concat(BOARDS);
 const PER=15;
 let root=null,adm='',lang='ko',cur='w',wr={},view=null,pg=0,mode='list',data={},sha={},pend=[],edit=null,replyTo=null,busy=false,blobs={};
 

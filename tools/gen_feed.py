@@ -231,7 +231,7 @@ def write_heads(root, posts):
 
 
 TABS = [
-    ("write", "작문", "Writing"),
+    ("write", "인지공리", "Cognitive Axioms"),
 ]
 STATIC_RE = re.compile(r"<!--static-index-->.*?<!--/static-index-->", re.S)
 

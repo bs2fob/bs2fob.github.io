@@ -86,7 +86,7 @@
 .tab{background:none;border:none;border-bottom:2px solid transparent;color:var(--text3);font-family:inherit;font-size:17.55px;font-weight:600;padding:10px 16px;margin-bottom:-1px;cursor:pointer}
 .tab:hover:not(.on){color:var(--text2)}
 .tab.on{color:var(--text);border-bottom-color:var(--accent)}
-@media (max-width:520px){.tabbar{flex-wrap:wrap;row-gap:0}.tab{font-size:13px;padding:9px 9px}}
+@media (max-width:520px){.tabbar{justify-content:space-between;gap:4px}.tab{font-size:12px;padding:9px 0;white-space:nowrap}}
 
 
 .tag{font-size:11px;color:var(--text3);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:2px 8px}
@@ -149,7 +149,7 @@
     <main id="list"></main>
     <!--static-index-->
 <nav id="static-index">
-<h2>작문 · Writing</h2>
+<h2>인지공리 · Cognitive Axioms</h2>
 <ul>
 <li><a href="p/26w376v154_foothold.ko.html">&lt;인지공리01_0&gt; 확보된 거점</a> · <a href="p/26w376v154_foothold.en.html" hreflang="en">&lt;Cognitive Axioms 01_0&gt; Established Foothold</a> — 완결은 완벽이 아니다. 작업을 어떤 단위로 끊어 쌓을 것인가에 대한 절차.</li>
 <li><a href="p/26w386v164_abduction.ko.html">&lt;인지공리02_1&gt; 가추</a> · <a href="p/26w386v164_abduction.en.html" hreflang="en">&lt;Cognitive Axioms 02_1&gt; Abduction</a> — 가설 공간을 여는 연산은 가추뿐이다. 연역과 귀납은 그 안에서만 작동한다.</li>
@@ -218,7 +218,7 @@
     ko: { sub: '확보된 거점',
           fail: '목록을 불러오지 못했습니다.',
           fallback: '한국어 원문', del: '삭제', edit: '수정', copy: 'URL 복사', copied: '복사됨', pending: '반영 중', latest: '최근 글', back: '← 목록', prev: '이전 글', next: '다음 글',
-          tabula: '서판' },
+          tabula: '관리서판' },
     en: { sub: 'Established footholds',
           fail: 'Failed to load the index.',
           fallback: 'Korean original', del: 'Del', edit: 'Edit', copy: 'Copy URL', copied: 'Copied', pending: 'Publishing', latest: 'Latest', back: '← Index', prev: 'Previous', next: 'Next',
@@ -1258,7 +1258,7 @@
 <script src="marked.min.js?v=15012"></script>
 <script src="mdview.js?v=1"></script>
 <script src="tabula.js?v=40"></script>
-<script src="board.js?v=24"></script>
+<script src="board.js?v=25"></script>
 <script data-goatcounter="https://bs2fob.goatcounter.com/count"
         data-goatcounter-settings='{"no_onload": true}'
         async src="//gc.zgo.at/count.js"></script>
