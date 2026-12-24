@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="post.css?v=25">
 <link rel="stylesheet" href="tabula.css?v=30">
-<link rel="stylesheet" href="board.css?v=16">
+<link rel="stylesheet" href="board.css?v=17">
 <link rel="stylesheet" href="mdview.css?v=1">
 <link rel="alternate" type="application/rss+xml" hreflang="ko" title="Bs2FoB (KO)" href="feed.ko.xml">
 <link rel="alternate" type="application/rss+xml" hreflang="en" title="Bs2FoB (EN)" href="feed.en.xml">
@@ -650,7 +650,7 @@
     latestEl.innerHTML = '';
     renderTabs();
     if (tab === 'tabula') { Tabula.mount(listEl); return; }
-    Board.mount(listEl, { admin: adminToken(), lang: lang, sub: tab, page: page, part: part, keep: keep, open: boardOpen, write: writings().map(writeRow), onWrite: openWrite });
+    Board.mount(listEl, { admin: adminToken(), lang: lang, sub: tab, page: page, part: part, keep: keep, open: boardOpen, write: writings().map(writeRow), onWrite: openWrite, fit: function(on){ if (!current && tab !== 'tabula') fitViewport(on ? READ_WIDTH : 0); } });
     boardOpen = null;
     keep = true;
 
@@ -1264,7 +1264,7 @@
 <script src="mdview.js?v=1"></script>
 <script src="fig.js?v=1"></script>
 <script src="tabula.js?v=42"></script>
-<script src="board.js?v=27"></script>
+<script src="board.js?v=28"></script>
 <script data-goatcounter="https://bs2fob.goatcounter.com/count"
         data-goatcounter-settings='{"no_onload": true}'
         async src="//gc.zgo.at/count.js"></script>

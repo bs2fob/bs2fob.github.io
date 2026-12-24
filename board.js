@@ -278,6 +278,9 @@ function formHtml(){
 function render(){
   if(!root)return;
   root.innerHTML=mode==='view'?viewHtml():mode==='form'?formHtml():listHtml();
+  const read=mode==='view'&&cur==='1';
+  root.classList.toggle('bd-read',read);
+  if(cur!=='w'&&wr.fit)wr.fit(read);
   if(mode==='form')fitAll();
   MdView.fill(root);
   if(adm)hydrate();
