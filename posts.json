@@ -114,76 +114,6 @@
     "tab": "write"
   },
   {
-    "stamp": "26w394v084_0924",
-    "tab": "vox",
-    "ko": {
-      "title": "그놈의 에테르",
-      "lede": "에테르의 시원에서 출발해.. 마술을 없애려던 요구가 에테르 없이 시공간으로 채워지고 중력자와 나비에-스토크스 두 갈래로 갈라지는 데까지 간 문답.",
-      "file": "p/26w394v084_vox0003.ko.html"
-    },
-    "en": {
-      "title": "That Damned Ether",
-      "lede": "A dialogue that starts from the origin of ether and ends where the demand to get rid of magic is met by spacetime without ether, splitting into the graviton and Navier–Stokes.",
-      "file": "p/26w394v084_vox0003.en.html"
-    }
-  },
-  {
-    "stamp": "26w394v053_0924",
-    "tab": "vox",
-    "ko": {
-      "title": "지켜야 할 인지, 뽑아야 할 인지",
-      "lede": "수명의 천장을 묻는 데서 출발해.. 몸은 교체되어도 인지는 원본으로 남고 권한은 인지로 걸러져야 한다는 데까지 간 문답.",
-      "file": "p/26w394v053_vox0002.ko.html"
-    },
-    "en": {
-      "title": "The Mind to Keep, the Mind to Choose",
-      "lede": "A dialogue that starts from the ceiling on human lifespan and ends at a body that can be replaced, a mind that must stay the original, and power that must be filtered by the mind.",
-      "file": "p/26w394v053_vox0002.en.html"
-    }
-  },
-  {
-    "stamp": "26w393v174_0923",
-    "tab": "vox",
-    "ko": {
-      "title": "시간에서 질량까지",
-      "lede": "물리량의 정의 순서를 묻는 데서 출발해.. 질량이 공간상 정지된 시간 속 진동수라는 데까지 간 문답.",
-      "file": "p/26w393v174_vox0001.ko.html"
-    },
-    "en": {
-      "title": "From Time to Mass",
-      "lede": "A dialogue that starts from which physical quantity is defined first and ends at mass as frequency in time while at rest in space.",
-      "file": "p/26w393v174_vox0001.en.html"
-    }
-  },
-  {
-    "stamp": "26w393v150_0923",
-    "tab": "snap",
-    "ko": {
-      "title": "LDL 동맥경화 apoB",
-      "lede": "콜레스테롤 택배 상자 비유 한 장면.. 상자에 주소가 없다는 데서 출발해 동맥경화를 정하는 변수가 혈중 apoB 입자 수 하나로 모이는 데까지 간다.",
-      "file": "p/26w393v150_apob.ko.html"
-    },
-    "en": {
-      "title": "LDL, Atherosclerosis, apoB",
-      "lede": "One scene: cholesterol as a delivery box. Starting from the fact that the box has no address, and ending where every driver of atherosclerosis converges on one number, the count of apoB particles in the blood.",
-      "file": "p/26w393v150_apob.en.html"
-    }
-  },
-  {
-    "stamp": "26w392v012_0922",
-    "tab": "snap",
-    "ko": {
-      "title": "소금이야기",
-      "lede": "밴댕이 젓갈 한 통.. 옮겨 담을 통 바닥의 숫자에서 출발해 캔과 포장지를 거쳐 식탁 위의 소금까지 간다.",
-      "file": "p/26w392v012_salt.ko.html"
-    },
-    "en": {
-      "title": "A Story About Salt",
-      "lede": "One tub of salted fish. From the number stamped under a container, through cans and wrappers, to the salt on the table.",
-      "file": "p/26w392v012_salt.en.html"
-    }
-  },
-  {
     "stamp": "26w391v173_0921",
     "no": "04_4",
     "series": {
@@ -258,20 +188,6 @@
       "file": "p/26w391v170_axes.en.html"
     },
     "tab": "write"
-  },
-  {
-    "stamp": "26w391v162_0921",
-    "tab": "snap",
-    "ko": {
-      "title": "과금기준 필요성",
-      "lede": "사용률 1퍼센트. 분모가 없는 계기판 한 장에서 출발해 AI 서비스에 바뀌지 않는 과금기준이 필요한 이유를 짚는다.",
-      "file": "p/26w391v162_billing.ko.html"
-    },
-    "en": {
-      "title": "Why Billing Needs a Fixed Basis",
-      "lede": "1% used. Of what? One gauge with no denominator, and why AI services need a billing basis that never changes.",
-      "file": "p/26w391v162_billing.en.html"
-    }
   },
   {
     "stamp": "26w386v181_0919",
@@ -386,34 +302,6 @@
       "file": "p/26w386v164_abduction.en.html"
     },
     "tab": "write"
-  },
-  {
-    "stamp": "26w386v144_0919",
-    "tab": "snap",
-    "ko": {
-      "title": "입자물리학과 확보된거점",
-      "lede": "박문호 박사 강연의 33분 50초부터 1시간 19분 34초까지. 원자핵의 발견에서 코펜하겐 연구소까지.. 거점이 서고 다음 출발점이 되는 과정.",
-      "file": "p/26w386v144_fob.ko.html"
-    },
-    "en": {
-      "title": "Particle Physics and the Established Foothold",
-      "lede": "Dr. Park Moon-ho's lecture, 33:50 to 1:19:34. From the discovery of the nucleus to the Copenhagen institute: each foothold secured, then used as the next starting point.",
-      "file": "p/26w386v144_fob.en.html"
-    }
-  },
-  {
-    "stamp": "26w384v193_0917",
-    "tab": "snap",
-    "ko": {
-      "title": "클레이모어 이야기",
-      "lede": "요력을 몇 퍼센트까지 열 것인가. 계기판 하나에서 출발해 식인을 대가로 건 서사의 틀이 어디서 시작되어 어디까지 퍼졌는지 짚는다.",
-      "file": "p/26w384v193_claymore.ko.html"
-    },
-    "en": {
-      "title": "A Word About Claymore",
-      "lede": "How far do you open it? One gauge, and from there the template that charges cannibalism as the price — where it started and how far it spread.",
-      "file": "p/26w384v193_claymore.en.html"
-    }
   },
   {
     "stamp": "26w376v154_0912",

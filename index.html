@@ -18,7 +18,6 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="post.css?v=24">
-<link rel="stylesheet" href="vox.css?v=3">
 <link rel="stylesheet" href="tabula.css?v=27">
 <link rel="stylesheet" href="board.css?v=12">
 <link rel="stylesheet" href="mdview.css?v=1">
@@ -574,9 +573,8 @@
       : 'width=device-width, initial-scale=1.0';
   }
 
-  // 탭이 없는 글은 목록에 나오지 않고 공유 주소로만 열린다
   function tabOf(p){
-    return p.tab || DEFAULT_TAB;
+    return TABS.indexOf(p.tab) >= 0 ? p.tab : DEFAULT_TAB;
   }
 
   // 서판은 관리자에게만 보이는 탭이다
@@ -618,7 +616,7 @@
   // 같은 탭 안에서 앞뒤 글을 잇고, 버튼 좌우는 그 탭 목록의 배치 방향을 따른다
   function renderPostNav(post, el){
     el = el || postNavEl;
-    var list = TABS.indexOf(tabOf(post)) < 0 ? [] : tabPosts(tabOf(post)).filter(function(p){ return pick(p); });
+    var list = tabPosts(tabOf(post)).filter(function(p){ return pick(p); });
     var i = list.indexOf(post);
     el.innerHTML = '';
     el.hidden = i < 0 || list.length < 2;
@@ -651,7 +649,7 @@
   // 목록 버튼은 방문 이력과 무관하게 읽던 글이 놓인 탭과 페이지로 간다
   function backToList(){
     var post = current && find(current);
-    var t = post && TABS.indexOf(tabOf(post)) >= 0 ? tabOf(post) : post ? DEFAULT_TAB : tab;
+    var t = post ? tabOf(post) : tab;
     var mine = tabPosts(t);
     if (isOrdered(t)) mine = mine.slice().reverse();
     var i = post ? mine.indexOf(post) : -1;
