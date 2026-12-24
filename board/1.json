@@ -18,35 +18,6 @@
    "comments": []
   },
   {
-   "id": 2,
-   "title": "img2img skills",
-   "date": "2026-12-18 06:22",
-   "pin": false,
-   "blocks": [
-    {
-     "f": "board/raw/1-00002_01_mxs2faqn.webp",
-     "name": "clipboard.png",
-     "size": 111238
-    },
-    {
-     "f": "board/raw/1-00002_02_mxs2fcpy.webp",
-     "name": "clipboard.png",
-     "size": 354374
-    },
-    {
-     "f": "board/raw/1-00002_03_mxs2ff11.webp",
-     "name": "clipboard.png",
-     "size": 553430
-    },
-    {
-     "f": "board/raw/1-00002_05_mxu4kz79.webp",
-     "name": "clipboard.png",
-     "size": 312934
-    }
-   ],
-   "comments": []
-  },
-  {
    "id": 3,
    "title": "비료 이야기",
    "date": "2026-12-24 19:32",
