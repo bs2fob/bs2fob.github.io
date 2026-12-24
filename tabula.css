@@ -118,6 +118,18 @@
 .sc-tright{display:flex;align-items:center;gap:12px}
 .sc-tkeep{width:22px;height:22px;accent-color:#d4a030;cursor:pointer;margin:0}
 .sc-tbody{margin:4px 0 16px}
+.sc-rows{border-top:1px solid var(--border2)}
+.sc-mrow{display:flex;align-items:baseline;gap:12px;padding:9px 6px;border-bottom:1px solid var(--border);cursor:pointer}
+.sc-mrow:hover{background:var(--surface)}
+.sc-mrow:hover .sc-mttl,.sc-mrow.on .sc-mttl{color:var(--accent)}
+.sc-mqc{flex:none;font-family:'Courier New',monospace;font-size:14.85px;color:var(--text3)}
+.sc-mttl{flex:1;min-width:0;font-size:17.55px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-mex{flex:none;display:flex;gap:6px;max-width:40%;overflow:hidden;white-space:nowrap}
+.sc-mex i,.sc-mex b{font-style:normal;font-size:13.5px;color:var(--text3)}
+.sc-mex b{font-weight:600;color:#d4a030}
+.sc-mbody{padding:10px 0;border-bottom:1px solid var(--border)}
+.sc-mbody .sc-entry{margin-bottom:0}
+.sc-mbody .sc-entry::before{display:none}
 .sc-pgnav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:2px 0 8px}
 .sc-pgnav.btm{margin:10px 0 0}
 .sc-pgbtn{background:none;border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text2);font-size:16.2px;min-width:30px;padding:3px 8px;cursor:pointer}

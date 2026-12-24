@@ -25,6 +25,8 @@ let weekPg=0;
 let writePg=0;
 let tagEdit=null;
 const TAG_PAGE=5;
+const ROW_PAGE=15;
+const rowOpen=new Set();
 let tagOrder=readOrder(),orderSha,drag=null,dragClick=false;
 let query='';
 let sync={state:'',text:''};
@@ -571,15 +573,35 @@ function renderTag(){
   }).join('')+'</div>':'<div class="sc-empty">태그가 붙은 메모가 없습니다.</div>';
 }
 
-// 태그·주차 탭 공통 줄. 누르면 펼치고, 체크하면 탭을 옮겨도 펼침이 남고, 한 쪽 TAG_PAGE 건씩 나눈다
+// 메모 제목은 본문 첫 줄, 글이 없으면 첫 첨부 이름이다
+function titleOf(m){
+  const t=blocksOf(m).find(b=>b.t&&b.t.trim());
+  if(t)return t.t.trim().split('\n')[0];
+  const a=(m.attachments||[])[0];
+  return a?a.origName||a.filename:'(빈 메모)';
+}
+function attMarks(m){
+  const n={};
+  for(const a of m.attachments||[])n[a.type]=(n[a.type]||0)+1;
+  return [['image','이미지'],['audio','오디오'],['pdf','PDF'],['md','MD']].filter(x=>n[x[0]]).map(x=>`<i>${x[1]}${n[x[0]]>1?' '+n[x[0]]:''}</i>`).join('');
+}
+// 메모 한 건을 게시판 줄로 놓고, 누른 줄만 그 아래에 본문을 편다
+function rowsHtml(kind,key,items,ctx){
+  return '<div class="sc-rows">'+items.map(m=>{
+    const id=`${kind}|${key}|${m.id}`,on=rowOpen.has(id);
+    return `<div class="sc-mrow${on?' on':''}" data-act="row" data-row="${esc(id)}" data-id="${m.id}"><span class="sc-mqc">${esc(m.qc)}</span><span class="sc-mttl">${esc(titleOf(m))}</span><span class="sc-mex">${attMarks(m)}${tagsOf(m).filter(t=>kind!=='tag'||t!==key).map(t=>`<b>${esc(t)}</b>`).join('')}</span></div>`
+      +(on?`<div class="sc-mbody">${entryHtml(m,'',ctx)}</div>`:'');
+  }).join('')+'</div>';
+}
+// 태그·주차 탭 공통 줄. 누르면 펼치고, 체크하면 탭을 옮겨도 펼침이 남고, 한 쪽 ROW_PAGE 건씩 나눈다
 function foldHtml(kind,key,label,meta,items,ctx){
   const f=FOLD[kind],on=f.open.has(key),k=esc(key);
-  const pages=Math.ceil(items.length/TAG_PAGE),pg=on?Math.min(f.open.get(key),pages-1):0;
+  const pages=Math.ceil(items.length/ROW_PAGE),pg=on?Math.min(f.open.get(key),pages-1):0;
   if(on)f.open.set(key,pg);
   return `<div class="sc-tgrp" data-tp="${k}"><div class="sc-wrow sc-trow${on?' on':''}" data-act="grp" data-kind="${kind}" data-tp="${k}">
       <div>${kind==='tag'&&tagEdit===key?`<input class="sc-tname" type="text" value="${k}">`:`<div class="sc-wrow-label">${label}</div>`}<div class="sc-wrow-meta">${meta}</div></div>
       <div class="sc-tright">${kind==='tag'?(tagEdit===key?`<button class="sc-tedit on" data-act="tag-ok" data-tp="${k}">확인</button>`:`<button class="sc-tedit" data-act="tag-edit" data-tp="${k}" title="태그명 수정">✎</button>`)+`<input type="checkbox" class="sc-tkeep" data-act="grp-keep" data-kind="${kind}" data-tp="${k}" title="탭을 옮겨도 펼침 유지"${f.keep.has(key)?' checked':''}>`:''}<span>›</span></div>
-    </div>${on?pageNavHtml(kind,key,pg,pages)+`<div class="sc-tbody">${scrollHtml(items.slice(pg*TAG_PAGE,(pg+1)*TAG_PAGE),ctx,'')}</div>`:''}</div>`;
+    </div>${on?pageNavHtml(kind,key,pg,pages)+`<div class="sc-tbody">${rowsHtml(kind,key,items.slice(pg*ROW_PAGE,(pg+1)*ROW_PAGE),ctx)}</div>`:''}</div>`;
 }
 
 // 태그명을 바꾸면 그 태그가 붙은 메모 전부와 태그 순서·펼침 기록을 함께 바꾼다. 이미 있는 이름이면 합친다
@@ -603,6 +625,7 @@ async function renameTag(old,name){
   tagOrder={order:had?tagOrder.order.filter(t=>t!==old):tagOrder.order.map(t=>t===old?name:t),mt:now};
   const f=FOLD.tag;
   if(f.open.has(old)){if(!f.open.has(name))f.open.set(name,f.open.get(old));f.open.delete(old);}
+  for(const id of [...rowOpen])if(id.startsWith(`tag|${old}|`)){rowOpen.delete(id);rowOpen.add(`tag|${name}|`+id.slice(old.length+5));}
   if(f.keep.delete(old)){f.keep.add(name);lsSet(f.ls,JSON.stringify([...f.keep]));}
   renderAll();
   saveOrder();
@@ -724,6 +747,7 @@ function onPlay(e){
 function showSub(name){
   if(name!==sub||!root.querySelector('.sc-sub.on')){
     for(const f of Object.values(FOLD))f.open=new Map([...f.keep].map(t=>[t,f.open.get(t)||0]));
+    for(const id of [...rowOpen])if(![...FOLD.tag.keep].some(t=>id.startsWith(`tag|${t}|`)))rowOpen.delete(id);
     weekPg=0;
     writePg=0;
   }
@@ -998,6 +1022,17 @@ async function onClick(e){
   }
   if(act==='tag-ok')return renameTag(b.dataset.tp,$('.sc-tname').value.trim());
   if(act==='grp'){if(dragClick||e.target.closest('.sc-tname'))return;const o=FOLD[b.dataset.kind].open,t=b.dataset.tp;o.has(t)?o.delete(t):o.set(t,0);return renderAll();}
+  if(act==='row'){
+    const id=b.dataset.row;
+    if(!rowOpen.has(id))rowOpen.add(id);
+    else{
+      const body=b.nextElementSibling;
+      if(body.querySelector('.sc-entry.editing'))return;
+      body.querySelectorAll('audio').forEach(a=>a.pause());
+      rowOpen.delete(id);
+    }
+    return renderAll();
+  }
   if(act==='grp-keep'){
     const f=FOLD[b.dataset.kind],t=b.dataset.tp;
     if(b.checked){f.keep.add(t);if(!f.open.has(t))f.open.set(t,0);}
