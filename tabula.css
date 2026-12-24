@@ -96,7 +96,7 @@
 .sc-broken{font-size:16.2px;color:var(--text2);padding:8px 12px;border:1px dashed #e05a4a;border-radius:var(--radius-sm)}
 .sc-broken code{color:#e05a4a;font-family:'Courier New',monospace}
 
-.sc-more{text-align:center;margin-top:10px}
+.sc-more{display:flex;justify-content:center;gap:8px;margin-top:10px}
 .sc-wrow{display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:8px;cursor:pointer;color:var(--text3)}
 .sc-wrow:hover{border-color:var(--border2);background:var(--surface2)}
 .sc-wrow-label{font-size:18.9px;font-weight:600;color:var(--text)}

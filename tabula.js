@@ -479,7 +479,8 @@ function renderWrite(){
   $('.sc-cur').innerHTML=navHtml(writePg,pages,'data-act="wr-page"')
     +weeks.map(wk=>weekHtml(wk,part.get(wk)||[],'c','',count(wk))).join('')
     +navHtml(writePg,pages,'data-act="wr-page" data-btm="1"').replace('sc-pgnav','sc-pgnav btm')
-    +(weeksShown<keys.length?'<div class="sc-more"><button class="sc-btn ghost" data-act="more">이전 주차 더보기</button></div>':'');
+    +'<div class="sc-more">'+(weeksShown<keys.length?'<button class="sc-btn ghost" data-act="more">이전 주차 더보기</button>':'')
+    +(weeksShown>1?'<button class="sc-btn ghost" data-act="less">모두 닫기</button>':'')+'</div>';
 }
 
 function renderWeeks(){
@@ -906,6 +907,7 @@ async function onClick(e){
     return renderPreview();
   }
   if(act==='more'){weeksShown++;renderAll();return loadAllShards();}
+  if(act==='less'){weeksShown=1;writePg=0;return renderAll();}
   if(act==='fold')return b.nextElementSibling.classList.toggle('folded');
   if(act==='grp'){const wk=b.dataset.wk;weekOpen.has(wk)?weekOpen.delete(wk):weekOpen.set(wk,0);return renderAll();}
   if(act==='row'){
