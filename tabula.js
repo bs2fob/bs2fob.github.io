@@ -5,11 +5,13 @@ const REPO='https://api.github.com/repos/bs2fob/tabula';
 const SHARD_DIR='log_data';
 const RAW_DIR='raw';
 const ADMIN='bs2fob-admin';
-const LS={logs:'bs2fob-tabula-logs',tombs:'bs2fob-tabula-tombs',dirty:'bs2fob-tabula-dirty',draft:'bs2fob-tabula-draft',tail:'bs2fob-tabula-tail',edit:'bs2fob-tabula-edit',order:'bs2fob-tabula-topics',keep:'bs2fob-tabula-keep'};
+const LS={logs:'bs2fob-tabula-logs',tombs:'bs2fob-tabula-tombs',dirty:'bs2fob-tabula-dirty',draft:'bs2fob-tabula-draft',tail:'bs2fob-tabula-tail',edit:'bs2fob-tabula-edit'};
+for(const k of ['bs2fob-tabula-topics','bs2fob-tabula-keep'])lsSet(k,null);
 // 옛 scrawl 키로 남은 기기 사본을 새 키로 옮긴다
 try{const OLD='bs2fob-scrawl-';Object.keys(localStorage).forEach(k=>{if(k.indexOf(OLD)!==0)return;const n='bs2fob-tabula-'+k.slice(OLD.length);if(localStorage.getItem(n)==null)localStorage.setItem(n,localStorage.getItem(k));localStorage.removeItem(k);});}catch(e){}
-const ORDER_PATH=`/contents/${SHARD_DIR}/topics.json`;
-const SUBS=[['write','작성'],['weeks','주차'],['search','검색'],['tag','태그']];
+const CATS=['비망','착즙','기획','용어'];
+const CAT_NEW='착즙';
+const SUBS=[['write','작성'],['weeks','주차'],['search','검색']].concat(CATS.map(c=>[c,c]));
 const CHARS=['✶','✦','✧','⛧','◅','▻','➢'];
 
 let root=null;
@@ -19,15 +21,15 @@ let shardSha={},shardSaved={},loaded=new Set(),allLoaded=false;
 let saving=false;
 let pending=[],editPending=[],ed=null;
 let weeksShown=1;
-const FOLD={tag:{open:new Map(),keep:readKeep(LS.keep),ls:LS.keep},week:{open:new Map(),keep:new Set()}};
+const weekOpen=new Map();
 const WEEK_PAGE=10;
 let weekPg=0;
 let writePg=0;
-let tagEdit=null;
+let catPg=0,newCat=CAT_NEW;
 const TAG_PAGE=5;
 const ROW_PAGE=15;
 const rowOpen=new Set();
-let tagOrder=readOrder(),orderSha,drag=null,dragClick=false;
+let drag=null,dragClick=false;
 let query='';
 let sync={state:'',text:''};
 const blobs=new Map();
@@ -183,7 +185,6 @@ async function loadMemos(){
   setSync('busy','불러오는 중...');
   try{
     await checkRepo();
-    loadOrder();
     const cur=currentShard();
     const st=await fetchShard(cur);
     memos=mergeLogs(st.logs,memos);
@@ -274,49 +275,6 @@ async function saveMemos({quiet=false}={}){
   }finally{
     saving=false;
   }
-}
-
-// 태그 순서는 덩어리와 따로 topics.json 한 파일에 두고 mt 가 최신인 쪽을 쓴다
-function readKeep(k){
-  try{const v=JSON.parse(lsGet(k)||'[]');return new Set(Array.isArray(v)?v:[]);}catch(e){return new Set();}
-}
-function readOrder(){
-  try{const v=JSON.parse(lsGet(LS.order)||'null');if(v&&Array.isArray(v.order))return v;}catch(e){}
-  return {order:[],mt:0};
-}
-async function fetchOrder(){
-  const r=await gh(ORDER_PATH);
-  if(r.status===404){orderSha=null;return null;}
-  if(!r.ok)throw new Error(`HTTP ${r.status}`);
-  const d=await r.json();
-  orderSha=d.sha;
-  const v=JSON.parse(b64dec(d.content));
-  return v&&Array.isArray(v.order)?v:null;
-}
-async function loadOrder(){
-  try{
-    const v=await fetchOrder();
-    if(v&&(v.mt||0)>(tagOrder.mt||0)){
-      tagOrder=v;lsSet(LS.order,JSON.stringify(v));
-      if(sub==='tag'&&!drag)renderAll();
-    }else if((tagOrder.mt||0)>((v&&v.mt)||0))await saveOrder();
-  }catch(e){}
-}
-async function saveOrder(){
-  lsSet(LS.order,JSON.stringify(tagOrder));
-  if(!token())return;
-  const body=()=>{
-    const b={message:`tabula topics ${buildQcode(new Date())}`,content:b64enc(JSON.stringify(tagOrder))};
-    if(orderSha)b.sha=orderSha;
-    return b;
-  };
-  try{
-    if(orderSha===undefined)await fetchOrder();
-    let r=await put(ORDER_PATH,body());
-    if(r.status===409||r.status===422){await fetchOrder();r=await put(ORDER_PATH,body());}
-    if(!r.ok)throw new Error(`HTTP ${r.status}`);
-    orderSha=(await r.json()).content.sha;
-  }catch(e){setSync('err','태그 순서 저장 대기 · 로컬 보관');}
 }
 
 // ── 첨부 ──
@@ -469,7 +427,7 @@ function blocksHtml(m,kw){
 
 function entryHtml(m,kw,ctx){
   return `<div class="sc-entry">
-    <div class="sc-qc">${esc(m.qc)}<span>${esc(qcodeLabel(m.qc))}</span>${tagsOf(m).map(t=>`<b class="sc-pin-tag">${esc(t)}</b>`).join('')}</div>
+    <div class="sc-qc">${esc(m.qc)}<span>${esc(qcodeLabel(m.qc))}</span><b class="sc-pin-tag">${catOf(m)}</b></div>
     <div class="sc-body-wrap" id="sc-${ctx}-${m.id}">${blocksHtml(m,kw)}</div>
     <div class="sc-acts">
       <button data-act="edit" data-id="${m.id}" data-ctx="${ctx}">수정</button>
@@ -530,7 +488,7 @@ function renderWeeks(){
   const pages=Math.ceil(keys.length/WEEK_PAGE);
   weekPg=Math.max(0,Math.min(weekPg,pages-1));
   $('.sc-page[data-page=weeks]').innerHTML=keys.length?'<div class="sc-tlist">'+keys.slice(weekPg*WEEK_PAGE,(weekPg+1)*WEEK_PAGE).map((wk,i)=>
-    foldHtml('week',wk,weekLabel(wk),`${wk} · ${groups.get(wk).length}건`,groups.get(wk),'w'+i)).join('')+'</div>'
+    foldHtml(wk,groups.get(wk),'w'+i)).join('')+'</div>'
     +navHtml(weekPg,pages,'data-act="wk-page"')
     :'<div class="sc-empty">기록된 주차가 없습니다.</div>';
 }
@@ -541,7 +499,7 @@ function renderSearch(){
   if(!kw){label.textContent='';out.innerHTML='';return;}
   const qcOnly=/^\d{2}w\d{2}\d?$/.test(kw);
   const hits=qcOnly?memos.filter(m=>m.qc.startsWith(kw)):memos.filter(m=>
-    blocksOf(m).some(b=>b.t&&b.t.includes(kw))||tagsOf(m).some(t=>t.includes(kw))||m.qc.includes(kw)||
+    blocksOf(m).some(b=>b.t&&b.t.includes(kw))||tagsOf(m).concat(m.was||[],catOf(m)).some(t=>t.includes(kw))||m.qc.includes(kw)||
     (m.attachments||[]).some(a=>(a.origName||'').includes(kw)||(a.filename||'').includes(kw)));
   const groups=groupByWeek(hits);
   const keys=[...groups.keys()].sort().reverse();
@@ -554,23 +512,26 @@ function tagsOf(m){
   if(m.topic)return [m.topic];
   return m.pin?['비망']:[];
 }
-function parseTags(s){return [...new Set(s.split(/[,，]/).map(t=>t.trim()).filter(Boolean))];}
-function tagGroups(){
-  const map=new Map();
-  for(const m of memos)for(const t of tagsOf(m)){
-    if(!map.has(t))map.set(t,[]);
-    map.get(t).push(m);
-  }
-  const rank=new Map(tagOrder.order.map((t,i)=>[t,i]));
-  const keys=[...map.keys()].sort((a,b)=>rank.has(a)&&rank.has(b)?rank.get(a)-rank.get(b):rank.has(a)?-1:rank.has(b)?1:a.localeCompare(b,'ko'));
-  return {map,keys};
+// 분류는 하나이다. 옛 태그는 앞머리로 네 분류에 넣고, 태그가 없으면 착즙으로 읽는다
+function catOf(m){
+  const t=tagsOf(m).join(' ');
+  return /용어/.test(t)?'용어':/비망/.test(t)?'비망':/기획|대기/.test(t)?'기획':'착즙';
 }
-function renderTag(){
-  const {map,keys}=tagGroups();
-  $('.sc-page[data-page=tag]').innerHTML=keys.length?'<div class="sc-tlist">'+keys.map((t,i)=>{
-    const items=map.get(t).sort((a,b)=>a.qc<b.qc?1:a.qc>b.qc?-1:b.id-a.id);
-    return foldHtml('tag',t,esc(t),`${items.length}건`,items,'t'+i);
-  }).join('')+'</div>':'<div class="sc-empty">태그가 붙은 메모가 없습니다.</div>';
+// 분류보다 잘게 나뉜 옛 태그는 was 에 남겨 검색에 쓴다
+function setCat(m,cat){
+  const old=tagsOf(m);
+  if(!m.was&&old.some(t=>!CATS.includes(t)))m.was=old;
+  m.tags=[cat];
+  delete m.topic;
+  delete m.pin;
+}
+function renderCat(cat){
+  const items=memos.filter(m=>catOf(m)===cat).sort((a,b)=>a.qc<b.qc?1:a.qc>b.qc?-1:b.id-a.id);
+  const pages=Math.ceil(items.length/ROW_PAGE);
+  catPg=Math.max(0,Math.min(catPg,pages-1));
+  $(`.sc-page[data-page="${cat}"]`).innerHTML=items.length
+    ?`<div class="sc-label">${items.length}건</div>`+rowsHtml(cat,items.slice(catPg*ROW_PAGE,(catPg+1)*ROW_PAGE),'t',false)+navHtml(catPg,pages,'data-act="cat-page"').replace('sc-pgnav','sc-pgnav btm')
+    :`<div class="sc-empty">${cat} 메모가 없습니다.</div>`;
 }
 
 // 메모 제목은 본문 첫 줄, 글이 없으면 첫 첨부 이름이다
@@ -586,55 +547,20 @@ function attMarks(m){
   return [['image','이미지'],['audio','오디오'],['pdf','PDF'],['md','MD']].filter(x=>n[x[0]]).map(x=>`<i>${x[1]}${n[x[0]]>1?' '+n[x[0]]:''}</i>`).join('');
 }
 // 메모 한 건을 게시판 줄로 놓고, 누른 줄만 그 아래에 본문을 편다
-function rowsHtml(kind,key,items,ctx){
+function rowsHtml(key,items,ctx,showCat){
   return '<div class="sc-rows">'+items.map(m=>{
-    const id=`${kind}|${key}|${m.id}`,on=rowOpen.has(id);
-    return `<div class="sc-mrow${on?' on':''}" data-act="row" data-row="${esc(id)}" data-id="${m.id}"><span class="sc-mqc">${esc(m.qc)}</span><span class="sc-mttl">${esc(titleOf(m))}</span><span class="sc-mex">${attMarks(m)}${tagsOf(m).filter(t=>kind!=='tag'||t!==key).map(t=>`<b>${esc(t)}</b>`).join('')}</span></div>`
+    const id=`${key}|${m.id}`,on=rowOpen.has(id);
+    return `<div class="sc-mrow${on?' on':''}" data-act="row" data-row="${esc(id)}" data-id="${m.id}"><span class="sc-mqc">${esc(m.qc)}</span><span class="sc-mttl">${esc(titleOf(m))}</span><span class="sc-mex">${attMarks(m)}${showCat?`<b>${catOf(m)}</b>`:''}</span></div>`
       +(on?`<div class="sc-mbody">${entryHtml(m,'',ctx)}</div>`:'');
   }).join('')+'</div>';
 }
-// 태그·주차 탭 공통 줄. 누르면 펼치고, 체크하면 탭을 옮겨도 펼침이 남고, 한 쪽 ROW_PAGE 건씩 나눈다
-function foldHtml(kind,key,label,meta,items,ctx){
-  const f=FOLD[kind],on=f.open.has(key),k=esc(key);
-  const pages=Math.ceil(items.length/ROW_PAGE),pg=on?Math.min(f.open.get(key),pages-1):0;
-  if(on)f.open.set(key,pg);
-  return `<div class="sc-tgrp" data-tp="${k}"><div class="sc-wrow sc-trow${on?' on':''}" data-act="grp" data-kind="${kind}" data-tp="${k}">
-      <div>${kind==='tag'&&tagEdit===key?`<input class="sc-tname" type="text" value="${k}">`:`<div class="sc-wrow-label">${label}</div>`}<div class="sc-wrow-meta">${meta}</div></div>
-      <div class="sc-tright">${kind==='tag'?(tagEdit===key?`<button class="sc-tedit on" data-act="tag-ok" data-tp="${k}">확인</button>`:`<button class="sc-tedit" data-act="tag-edit" data-tp="${k}" title="태그명 수정">✎</button>`)+`<input type="checkbox" class="sc-tkeep" data-act="grp-keep" data-kind="${kind}" data-tp="${k}" title="탭을 옮겨도 펼침 유지"${f.keep.has(key)?' checked':''}>`:''}<span>›</span></div>
-    </div>${on?pageNavHtml(kind,key,pg,pages)+`<div class="sc-tbody">${rowsHtml(kind,key,items.slice(pg*ROW_PAGE,(pg+1)*ROW_PAGE),ctx)}</div>`:''}</div>`;
-}
-
-// 태그명을 바꾸면 그 태그가 붙은 메모 전부와 태그 순서·펼침 기록을 함께 바꾼다. 이미 있는 이름이면 합친다
-async function renameTag(old,name){
-  tagEdit=null;
-  if(!name||name===old)return renderAll();
-  if(/[,，]/.test(name)){alert('태그명에 쉼표를 쓸 수 없습니다.');return renderAll();}
-  await loadAllShards();
-  if(!allLoaded){alert('과거 기록을 모두 불러오지 못해 태그명을 바꾸지 않았습니다.');return renderAll();}
-  if(tagGroups().map.has(name)&&!confirm(`태그 ${name} 이 이미 있습니다. ${old} 를 거기에 합칩니까?`))return renderAll();
-  const now=Date.now();
-  for(const m of memos){
-    const tags=tagsOf(m);
-    if(!tags.includes(old))continue;
-    m.tags=[...new Set(tags.map(t=>t===old?name:t))];
-    delete m.topic;
-    delete m.pin;
-    m.mt=now;
-  }
-  const had=tagOrder.order.includes(name);
-  tagOrder={order:had?tagOrder.order.filter(t=>t!==old):tagOrder.order.map(t=>t===old?name:t),mt:now};
-  const f=FOLD.tag;
-  if(f.open.has(old)){if(!f.open.has(name))f.open.set(name,f.open.get(old));f.open.delete(old);}
-  for(const id of [...rowOpen])if(id.startsWith(`tag|${old}|`)){rowOpen.delete(id);rowOpen.add(`tag|${name}|`+id.slice(old.length+5));}
-  if(f.keep.delete(old)){f.keep.add(name);lsSet(f.ls,JSON.stringify([...f.keep]));}
-  renderAll();
-  saveOrder();
-  return saveMemos();
-}
-
-// 펼친 태그의 메모가 한 쪽을 넘으면 태그 줄 바로 아래에 이전·쪽 번호·다음을 단다
-function pageNavHtml(kind,t,pg,pages){
-  return navHtml(pg,pages,`data-act="grp-page" data-kind="${kind}" data-tp="${esc(t)}"`);
+// 주차 줄. 누르면 그 주의 메모 줄을 ROW_PAGE 건씩 편다
+function foldHtml(wk,items,ctx){
+  const on=weekOpen.has(wk),pages=Math.ceil(items.length/ROW_PAGE),pg=on?Math.min(weekOpen.get(wk),pages-1):0;
+  if(on)weekOpen.set(wk,pg);
+  return `<div class="sc-tgrp"><div class="sc-wrow sc-trow${on?' on':''}" data-act="grp" data-wk="${wk}">
+      <div><div class="sc-wrow-label">${weekLabel(wk)}</div><div class="sc-wrow-meta">${wk} · ${items.length}건</div></div><span>›</span>
+    </div>${on?navHtml(pg,pages,`data-act="grp-page" data-wk="${wk}"`)+`<div class="sc-tbody">${rowsHtml(wk,items.slice(pg*ROW_PAGE,(pg+1)*ROW_PAGE),ctx,true)}</div>`:''}</div>`;
 }
 function navHtml(pg,pages,attrs){
   if(pages<2)return '';
@@ -642,16 +568,12 @@ function navHtml(pg,pages,attrs){
   return `<div class="sc-pgnav">${btn(pg-1,'이전','')}${Array.from({length:pages},(_,p)=>btn(p,p+1,p===pg?' on':'')).join('')}${btn(pg+1,'다음','')}</div>`;
 }
 
-// 마우스는 5px 움직이면, 터치는 0.35초 누르고 있으면 태그 줄·태그 칩을 끌어 순서를 바꾼다
+// 마우스는 5px 움직이면, 터치는 0.35초 누르고 있으면 수정 창의 항목을 끌어 순서를 바꾼다
 function dragStart(e){
   if(e.button>0||drag)return;
-  if(e.target.closest('.sc-tname, .sc-tedit'))return;
-  const row=e.target.closest('.sc-trow');
-  let grp=row&&row.dataset.kind==='tag'?row.parentElement:null;
-  if(!row)grp=e.target.closest('.sc-tplist .sc-tpchip');
-  if(!row&&!grp&&!e.target.closest('textarea, button, input, audio, label'))grp=e.target.closest('.sc-edblocks .sc-it');
+  const grp=e.target.closest('textarea, button, input, audio, label')?null:e.target.closest('.sc-edblocks .sc-it');
   if(!grp)return;
-  drag={grp,x0:e.clientX,y0:e.clientY,on:false,touch:e.pointerType!=='mouse',chip:grp.classList.contains('sc-tpchip')};
+  drag={grp,y0:e.clientY,on:false,touch:e.pointerType!=='mouse'};
   if(drag.touch)drag.timer=setTimeout(()=>dragBegin(),350);
   window.addEventListener('pointermove',dragMove);
   window.addEventListener('pointerup',dragEnd);
@@ -666,24 +588,15 @@ function dragBegin(){
 function dragMove(e){
   if(!drag)return;
   if(!drag.on){
-    if(Math.max(Math.abs(e.clientY-drag.y0),drag.chip?Math.abs(e.clientX-drag.x0):0)<(drag.touch?8:5))return;
+    if(Math.abs(e.clientY-drag.y0)<(drag.touch?8:5))return;
     if(drag.touch)return dragEnd();
     dragBegin();
   }
   e.preventDefault();
   const list=drag.grp.parentElement;
-  if(drag.chip){
-    const next=[...list.children].find(c=>{
-      if(c===drag.grp)return false;
-      const r=c.getBoundingClientRect();
-      return e.clientY<r.top||(e.clientY<r.bottom&&e.clientX<r.left+r.width/2);
-    });
-    if(next!==drag.grp.nextElementSibling)list.insertBefore(drag.grp,next||null);
-    return;
-  }
   const next=[...list.children].find(g=>{
     if(g===drag.grp||g.dataset.act)return false;
-    const r=(g.querySelector('.sc-trow')||g).getBoundingClientRect();
+    const r=g.getBoundingClientRect();
     return e.clientY<r.top+r.height/2;
   })||list.querySelector(':scope > [data-act=blk-add]:last-child');
   if(next!==drag.grp.nextElementSibling)list.insertBefore(drag.grp,next||null);
@@ -698,16 +611,8 @@ function dragEnd(){
   if(!d.on)return;
   d.grp.classList.remove('dragging');
   dragClick=true;setTimeout(()=>{dragClick=false;},0);
-  if(d.grp.classList.contains('sc-it')){
-    const ks=[...d.grp.parentElement.querySelectorAll(':scope > .sc-it')].map(g=>g.dataset.k);
-    if(ed){ed.items.sort((a,b)=>ks.indexOf(a.k)-ks.indexOf(b.k));renderEdit();}
-    return;
-  }
-  const shown=[...d.grp.parentElement.children].map(g=>g.dataset.tp);
-  const order=shown.concat(tagOrder.order.filter(t=>!shown.includes(t)));
-  if(JSON.stringify(order)===JSON.stringify(tagOrder.order))return;
-  tagOrder={order,mt:Date.now()};
-  saveOrder();
+  const ks=[...d.grp.parentElement.querySelectorAll(':scope > .sc-it')].map(g=>g.dataset.k);
+  if(ed){ed.items.sort((a,b)=>ks.indexOf(a.k)-ks.indexOf(b.k));renderEdit();}
 }
 
 function renderAll(){
@@ -717,7 +622,7 @@ function renderAll(){
   if(sub==='write')renderWrite();
   if(sub==='weeks')renderWeeks();
   if(sub==='search')renderSearch();
-  if(sub==='tag')renderTag();
+  if(CATS.includes(sub))renderCat(sub);
   reopenEdit();
   keepPlaying(playing);
   hydrate();
@@ -746,8 +651,9 @@ function onPlay(e){
 
 function showSub(name){
   if(name!==sub||!root.querySelector('.sc-sub.on')){
-    for(const f of Object.values(FOLD))f.open=new Map([...f.keep].map(t=>[t,f.open.get(t)||0]));
-    for(const id of [...rowOpen])if(![...FOLD.tag.keep].some(t=>id.startsWith(`tag|${t}|`)))rowOpen.delete(id);
+    weekOpen.clear();
+    rowOpen.clear();
+    catPg=0;
     weekPg=0;
     writePg=0;
   }
@@ -787,8 +693,8 @@ function setEdText(k,v){const it=edFind(k);if(it)it.t=v;saveEd();}
 function saveEd(){
   if(!ed)return lsSet(LS.edit,null);
   const tp=root&&root.querySelector('.sc-entry.editing .sc-edctl .sc-tp');
-  if(tp)ed.tags=readTags(tp);
-  lsSet(LS.edit,JSON.stringify({id:ed.id,tags:ed.tags,items:ed.items.filter(it=>!it.p).map(it=>({t:it.t,f:it.f,o:ed.open.has(it.k)}))}));
+  if(tp)ed.cat=readCat(tp);
+  lsSet(LS.edit,JSON.stringify({id:ed.id,cat:ed.cat,items:ed.items.filter(it=>!it.p).map(it=>({t:it.t,f:it.f,o:ed.open.has(it.k)}))}));
 }
 function loadEd(){
   let s=null;
@@ -796,14 +702,14 @@ function loadEd(){
   if(!s||!Array.isArray(s.items))return null;
   const open=new Set();
   const items=s.items.map(r=>{const it=edItem(r.f?{f:r.f}:{t:r.t||''});if(r.o)open.add(it.k);return it;});
-  return {id:s.id,items,open,tags:s.tags};
+  return {id:s.id,items,open,cat:s.cat};
 }
 function openEdit(entry,m){
   const acts=entry.querySelector('.sc-acts');
   entry.classList.add('editing');
   [...entry.children].forEach(c=>{if(!c.matches('.sc-qc, .sc-acts'))c.remove();});
   acts.insertAdjacentHTML('beforebegin',`<div class="sc-edblocks"></div><div class="sc-edctl">${attachBarHtml()}<div class="sc-prog" hidden></div>
-      <div class="sc-row"><button class="sc-btn" data-act="commit" data-id="${m.id}">저장</button><button class="sc-btn ghost" data-act="cancel">취소</button>${tagHtml(ed.tags||tagsOf(m))}</div></div>`);
+      <div class="sc-row"><button class="sc-btn" data-act="commit" data-id="${m.id}">저장</button><button class="sc-btn ghost" data-act="cancel">취소</button>${catHtml(ed.cat||catOf(m))}</div></div>`);
   renderEdit();
 }
 function reopenEdit(){
@@ -869,8 +775,8 @@ function updateQnow(){
 function clearWrite(){
   $('.sc-input').value='';
   fit($('.sc-input'));
-  setTags($('.sc-card .sc-tp'),[]);
-  const tl=$('.sc-card .sc-tplist');if(tl)tl.remove();
+  newCat=CAT_NEW;
+  pickCat($('.sc-card .sc-tp'),newCat);
   lsSet(LS.draft,null);
   pending.forEach(a=>URL.revokeObjectURL(a.url));
   pending=[];
@@ -909,14 +815,13 @@ async function saveMemo(){
   const prog=$('.sc-prog');
   btn.disabled=true;
   const qc=buildQcode(new Date());
-  const tags=readTags($('.sc-card .sc-tp'));
+  const cat=readCat($('.sc-card .sc-tp'));
   const tIn=$('.sc-card .sc-tailin'),tail=tIn?tIn.value.trim():'';
   let attachments;
   try{attachments=await uploadAll(qc,pending,prog);}
   catch(e){btn.disabled=false;alert(`파일 업로드 실패: ${e.message}`);return;}
   const now=Date.now();
-  const memo={id:now,qc,body,attachments,mt:now};
-  if(tags.length)memo.tags=tags;
+  const memo={id:now,qc,body,attachments,mt:now,tags:[cat]};
   if(tail&&attachments.length)attachments[attachments.length-1].note=tail;
   memos.unshift(memo);
   writePg=0;
@@ -967,21 +872,9 @@ async function onClick(e){
     if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);}
     return;
   }
-  if(act==='tp-pick'){
-    const row=b.closest('.sc-row'),open=row.nextElementSibling;
-    if(open&&open.classList.contains('sc-tplist'))return open.remove();
-    const keys=tagGroups().keys;
-    row.insertAdjacentHTML('afterend',`<div class="sc-tplist">${keys.length
-      ?keys.map(t=>`<button class="sc-tpchip" data-act="tp-set" data-tp="${esc(t)}">${esc(t)}</button>`).join('')
-      :'<span class="sc-tpnone">등록된 태그가 없습니다.</span>'}</div>`);
-    return;
-  }
-  if(act==='tp-set'){
-    if(dragClick)return;
-    const tp=b.closest('.sc-tplist').previousElementSibling.querySelector('.sc-tp');
-    const cur=parseTags(tp.querySelector('.sc-topic').value);
-    if(!cur.includes(b.dataset.tp))cur.push(b.dataset.tp);
-    setTags(tp,cur);
+  if(act==='cat'){
+    pickCat(b.parentElement,b.dataset.cat);
+    if(b.closest('.sc-edctl'))saveEd();else newCat=b.dataset.cat;
     return;
   }
   if(act==='char'){
@@ -1014,14 +907,7 @@ async function onClick(e){
   }
   if(act==='more'){weeksShown++;renderAll();return loadAllShards();}
   if(act==='fold')return b.nextElementSibling.classList.toggle('folded');
-  if(act==='tag-edit'){
-    tagEdit=b.dataset.tp;renderAll();
-    const box=$('.sc-tname');
-    if(box){box.focus();box.select();}
-    return;
-  }
-  if(act==='tag-ok')return renameTag(b.dataset.tp,$('.sc-tname').value.trim());
-  if(act==='grp'){if(dragClick||e.target.closest('.sc-tname'))return;const o=FOLD[b.dataset.kind].open,t=b.dataset.tp;o.has(t)?o.delete(t):o.set(t,0);return renderAll();}
+  if(act==='grp'){const wk=b.dataset.wk;weekOpen.has(wk)?weekOpen.delete(wk):weekOpen.set(wk,0);return renderAll();}
   if(act==='row'){
     const id=b.dataset.row;
     if(!rowOpen.has(id))rowOpen.add(id);
@@ -1033,13 +919,6 @@ async function onClick(e){
     }
     return renderAll();
   }
-  if(act==='grp-keep'){
-    const f=FOLD[b.dataset.kind],t=b.dataset.tp;
-    if(b.checked){f.keep.add(t);if(!f.open.has(t))f.open.set(t,0);}
-    else f.keep.delete(t);
-    lsSet(f.ls,JSON.stringify([...f.keep]));
-    return renderAll();
-  }
   if(act==='wr-page'){
     const btm=b.dataset.btm;
     writePg=+b.dataset.pg;renderAll();
@@ -1047,7 +926,8 @@ async function onClick(e){
     return;
   }
   if(act==='wk-page'){weekPg=+b.dataset.pg;return renderAll();}
-  if(act==='grp-page'){FOLD[b.dataset.kind].open.set(b.dataset.tp,+b.dataset.pg);return renderAll();}
+  if(act==='grp-page'){weekOpen.set(b.dataset.wk,+b.dataset.pg);return renderAll();}
+  if(act==='cat-page'){catPg=+b.dataset.pg;renderAll();return root.scrollIntoView({block:'start'});}
   if(act==='zoom'){
     if(dragClick||!b.src||b.closest('.sc-entry.editing'))return;
     $('.sc-lightbox img').src=b.src;
@@ -1084,10 +964,7 @@ async function onClick(e){
     setBlocks(m,ed.items.map(it=>it.p?{f:fresh.get(it.p)}:it.f?{f:it.f}:{t:(it.t||'').trim()}).filter(x=>x.f||x.t));
     ed=null;
     saveEd();
-    const tg=readTags(ctl.querySelector('.sc-tp'));
-    if(tg.length)m.tags=tg;else delete m.tags;
-    delete m.topic;
-    delete m.pin;
+    setCat(m,readCat(ctl.querySelector('.sc-tp')));
     m.mt=Date.now();
     renderAll();
     return saveMemos();
@@ -1122,11 +999,9 @@ function onCancel(e){
   renderAll();
 }
 
-function tagHtml(tags){
-  return `<span class="sc-tp"><label class="sc-pin"><input type="checkbox"${tags.length?' checked':''}>태그</label><input class="sc-topic" type="text" placeholder="쉼표로 구분" value="${esc(tags.join(', '))}"><button class="sc-btn ghost sc-tpbtn" data-act="tp-pick">선택</button></span>`;
-}
-function readTags(el){return el.querySelector('input[type=checkbox]').checked?parseTags(el.querySelector('.sc-topic').value):[];}
-function setTags(el,tags){el.querySelector('input[type=checkbox]').checked=!!tags.length;el.querySelector('.sc-topic').value=tags.join(', ');}
+function catHtml(cat){return `<span class="sc-tp">${CATS.map(c=>`<button class="sc-cat${c===cat?' on':''}" data-act="cat" data-cat="${c}">${c}</button>`).join('')}</span>`;}
+function readCat(el){return el.querySelector('.on').dataset.cat;}
+function pickCat(el,cat){el.querySelectorAll('.sc-cat').forEach(x=>x.classList.toggle('on',x.dataset.cat===cat));}
 
 function attachBarHtml(){
   return `<div class="sc-attach-bar">
@@ -1160,7 +1035,7 @@ function mount(el){
         <div class="sc-body-wrap sc-tail"></div>
         ${attachBarHtml()}
         <div class="sc-prog" hidden></div>
-        <div class="sc-row"><button class="sc-btn" data-act="save">저장</button><button class="sc-btn ghost" data-act="clear">지우기</button>${tagHtml([])}</div>
+        <div class="sc-row"><button class="sc-btn" data-act="save">저장</button><button class="sc-btn ghost" data-act="clear">지우기</button>${catHtml(newCat)}</div>
       </div>
       <div class="sc-cur"></div>
     </div>
@@ -1170,7 +1045,7 @@ function mount(el){
       <div class="sc-label"></div>
       <div class="sc-results"></div>
     </div>
-    <div class="sc-page" data-page="tag"></div>
+    ${CATS.map(c=>`<div class="sc-page" data-page="${c}"></div>`).join('')}
     <button class="sc-audio-stop" data-act="audio-stop" hidden>■ 오디오 끄기</button>
     <div class="sc-lightbox" data-act="lightbox" hidden><img alt=""></div>`;
   el.innerHTML='';
@@ -1181,14 +1056,9 @@ function mount(el){
   root.addEventListener('ended',syncAudioStop,true);
   root.addEventListener('pointerdown',dragStart);
   root.addEventListener('touchmove',e=>{if(drag&&drag.on)e.preventDefault();},{passive:false});
-  root.addEventListener('contextmenu',e=>{if(drag&&e.target.closest('.sc-trow, .sc-it'))e.preventDefault();});
+  root.addEventListener('contextmenu',e=>{if(drag&&e.target.closest('.sc-it'))e.preventDefault();});
   root.addEventListener('dragstart',e=>{if(e.target.closest('.sc-it'))e.preventDefault();});
   root.addEventListener('click',onCancel);
-  root.addEventListener('keydown',e=>{
-    if(!e.target.classList.contains('sc-tname')||e.isComposing)return;
-    if(e.key==='Enter')renameTag(tagEdit,e.target.value.trim());
-    else if(e.key==='Escape'){tagEdit=null;renderAll();}
-  });
   root.addEventListener('input',e=>{
     if(ed&&e.target.closest('.sc-edctl'))saveEd();
     if(!e.target.matches('textarea.sc-input'))return;
