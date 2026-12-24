@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="post.css?v=24">
 <link rel="stylesheet" href="tabula.css?v=28">
-<link rel="stylesheet" href="board.css?v=13">
+<link rel="stylesheet" href="board.css?v=14">
 <link rel="stylesheet" href="mdview.css?v=1">
 <link rel="alternate" type="application/rss+xml" hreflang="ko" title="Bs2FoB (KO)" href="feed.ko.xml">
 <link rel="alternate" type="application/rss+xml" hreflang="en" title="Bs2FoB (EN)" href="feed.en.xml">
@@ -212,18 +212,17 @@
 // 글을 목록 안에서 펼치고 주소는 바꾸지 않는다
 (function(){
   var STORE = 'bs2fob-lang';
-  var TABS = ['board'];
-  var DEFAULT_TAB = 'board';
+  var DEFAULT_TAB = 'w';
 
   var UI = {
     ko: { sub: '확보된 거점',
           fail: '목록을 불러오지 못했습니다.',
           fallback: '한국어 원문', del: '삭제', edit: '수정', copy: 'URL 복사', copied: '복사됨', pending: '반영 중', latest: '최근 글', back: '← 목록', prev: '이전 글', next: '다음 글',
-          tab: { board: '게시판', tabula: '서판' } },
+          tabula: '서판' },
     en: { sub: 'Established footholds',
           fail: 'Failed to load the index.',
           fallback: 'Korean original', del: 'Del', edit: 'Edit', copy: 'Copy URL', copied: 'Copied', pending: 'Publishing', latest: 'Latest', back: '← Index', prev: 'Previous', next: 'Next',
-          tab: { board: 'Board', tabula: 'Tabula' } }
+          tabula: 'Tabula' }
   };
 
   var clockEl = document.getElementById('clock');
@@ -290,7 +289,7 @@
       var shared = sharedPost(), sb = sharedBoard();
       if (sb) {
         boardOpen = sb;
-        history.replaceState({ stamp: null, tab: 'board', page: 0 }, '', location.pathname);
+        history.replaceState({ stamp: null, tab: sb.board, page: 0 }, '', location.pathname);
       } else if (shared) {
         history.replaceState({ stamp: shared.stamp, tab: DEFAULT_TAB, page: 0 }, '', location.pathname);
       } else if (!history.state) {
@@ -465,7 +464,7 @@
     try { localStorage.setItem(STORE, next); } catch (e) {}
     cache = {};
     paintChrome();
-    apply({ stamp: current, tab: tab, page: page });
+    apply({ stamp: current, tab: tab, page: page, keep: true });
   }
 
   function paintChrome(){
@@ -501,7 +500,7 @@
     while (pending.length) gc.count(pending.shift());
   });
 
-  var home = false, toWrite = false;
+  var home = false, keep = false;
   function apply(state){
     if (!posts) return;
     editing = null;
@@ -510,7 +509,7 @@
     tab = shownTabs().indexOf(state.tab) >= 0 ? state.tab : DEFAULT_TAB;
     page = state.page || 0;
     home = !!state.home && !post;
-    toWrite = home || state.sub === 'w';
+    keep = !!state.keep;
 
     fitViewport(post ? READ_WIDTH : tab === 'tabula' ? TABULA_WIDTH : 0);
     if (post) {
@@ -529,7 +528,7 @@
       var v = pick(post);
       if (v) count('/' + v.v.file, v.v.title);
     } else if (tab !== 'tabula') {
-      count('/' + tab, UI[lang].tab[tab]);
+      count('/' + tabName(tab, 'en').toLowerCase(), tabName(tab, lang));
     }
   }
 
@@ -544,9 +543,15 @@
       : 'width=device-width, initial-scale=1.0';
   }
 
-  // 서판은 관리자에게만 보이는 탭이다
+  // 탭은 게시판 하나하나이며 서판은 관리자에게만 붙는다
   function shownTabs(){
-    return adminToken() ? TABS.concat('tabula') : TABS;
+    var keys = Board.SUBS.map(function(b){ return b[0]; });
+    return adminToken() ? keys.concat('tabula') : keys;
+  }
+
+  function tabName(t, l){
+    if (t === 'tabula') return UI[l].tabula;
+    return Board.SUBS.filter(function(b){ return b[0] === t; })[0][l === 'en' ? 2 : 1];
   }
 
   // 작문은 첫 편부터 정순으로 늘어놓는다
@@ -601,7 +606,7 @@
   // 목록 버튼은 방문 이력과 무관하게 읽던 글이 놓인 작문 게시판의 쪽으로 간다
   function backToList(){
     var post = current && find(current);
-    var state = { stamp: null, tab: DEFAULT_TAB, sub: 'w', page: post ? Math.floor(writings().indexOf(post) / Board.PER) : 0 };
+    var state = { stamp: null, tab: DEFAULT_TAB, page: post ? Math.floor(writings().indexOf(post) / Board.PER) : 0 };
     history.pushState(state, '', location.pathname);
     apply(state);
   }
@@ -621,9 +626,9 @@
   }
 
   function goTab(t){
-    if (t === tab && !current && !home) return;
-    history.pushState({ stamp: null, tab: t, sub: 'w', page: 0 }, '', location.pathname);
-    apply({ stamp: null, tab: t, sub: 'w', page: 0 });
+    if (t !== tab || home) history.pushState({ stamp: null, tab: t, page: 0 }, '', location.pathname);
+    else if (t === 'tabula') return;
+    apply({ stamp: null, tab: t, page: 0 });
   }
 
   function renderTabs(){
@@ -631,7 +636,7 @@
     shownTabs().forEach(function(t){
       var b = document.createElement('button');
       b.className = 'tab' + (t === tab ? ' on' : '');
-      b.textContent = UI[lang].tab[t];
+      b.textContent = tabName(t, lang);
       b.addEventListener('click', function(){ goTab(t); });
       tabbarEl.appendChild(b);
     });
@@ -642,9 +647,9 @@
     latestEl.innerHTML = '';
     renderTabs();
     if (tab === 'tabula') { Tabula.mount(listEl); return; }
-    Board.mount(listEl, { admin: adminToken(), lang: lang, open: boardOpen, write: writings().map(writeRow), toWrite: toWrite ? { page: page } : null, onWrite: openWrite, onSub: leaveHome });
+    Board.mount(listEl, { admin: adminToken(), lang: lang, sub: tab, page: page, keep: keep, open: boardOpen, write: writings().map(writeRow), onWrite: openWrite });
     boardOpen = null;
-    toWrite = false;
+    keep = true;
 
     var entry = home && entryPost(posts);
     if (entry) {
@@ -687,18 +692,8 @@
   // 글을 열기 전에 보던 쪽을 이력에 남긴다
   function openWrite(stamp, pg){
     page = pg;
-    history.replaceState({ stamp: null, tab: tab, sub: 'w', page: pg, home: home }, '', location.pathname);
+    history.replaceState({ stamp: null, tab: tab, page: pg, home: home }, '', location.pathname);
     openPost(find(stamp));
-  }
-
-  // 게시판 안에서 하위 게시판을 옮기면 첫 화면의 최근 글을 거둔다
-  function leaveHome(){
-    if (!home) return;
-    home = false;
-    latestEl.hidden = true;
-    latestEl.innerHTML = '';
-    fitViewport(0);
-    history.replaceState({ stamp: null, tab: tab, page: 0 }, '', location.pathname);
   }
 
   function seriesName(p){
@@ -824,7 +819,7 @@
 
   function relist(){
     paintChrome();
-    if (posts) apply({ stamp: current, tab: tab, page: page, home: home });
+    if (posts) apply({ stamp: current, tab: tab, page: page, home: home, keep: true });
   }
 
   function adminClick(){
@@ -892,8 +887,8 @@
       delete deleting[post.stamp];
       posts = posts.filter(function(p){ return p !== post; });
       cache = {};
-      if (current === post.stamp) apply({ stamp: null, tab: DEFAULT_TAB, sub: 'w', page: 0 });
-      else apply({ stamp: current, tab: tab, page: page, home: home });
+      if (current === post.stamp) apply({ stamp: null, tab: DEFAULT_TAB, page: 0 });
+      else apply({ stamp: current, tab: tab, page: page, home: home, keep: true });
     }).catch(function(e){
       delete deleting[post.stamp];
       markDeleting(post);
@@ -1263,7 +1258,7 @@
 <script src="marked.min.js?v=15012"></script>
 <script src="mdview.js?v=1"></script>
 <script src="tabula.js?v=40"></script>
-<script src="board.js?v=23"></script>
+<script src="board.js?v=24"></script>
 <script data-goatcounter="https://bs2fob.goatcounter.com/count"
         data-goatcounter-settings='{"no_onload": true}'
         async src="//gc.zgo.at/count.js"></script>

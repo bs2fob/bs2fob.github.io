@@ -123,8 +123,7 @@ function posts(){return (data[cur]&&data[cur].posts)||[];}
 function sorted(){const a=posts().slice().sort((x,y)=>y.id-x.id);return a.filter(p=>p.pin).concat(a.filter(p=>!p.pin));}
 
 function bar(){
-  return '<div class="bd-bar">'+SUBS.map(b=>'<button class="bd-sub'+(b[0]===cur?' on':'')+'" data-sub="'+b[0]+'">'+esc(lang==='en'?b[2]:b[1])+'</button>').join('')+
-    '<span class="bd-sp"></span>'+(adm&&mode==='list'&&cur!=='w'?'<button class="bd-btn" data-act="new">'+L('작성','Write')+'</button>':'')+'</div>';
+  return adm&&mode==='list'&&cur!=='w'?'<div class="bd-bar"><button class="bd-btn" data-act="new">'+L('작성','Write')+'</button></div>':'';
 }
 // 작문 줄은 index.html 이 넘긴 글 목록이며 누르면 사이트의 글 보기로 연다
 function writeRow(p){
@@ -141,7 +140,7 @@ function listHtml(){
   let nav='';
   if(pc>1){nav='<div class="bd-nav">'+(pg>0?'<span data-pg="'+(pg-1)+'">'+L('이전','Prev')+'</span>':'');for(let i=0;i<pc;i++)nav+=i===pg?'<b>'+(i+1)+'</b>':'<span data-pg="'+i+'">'+(i+1)+'</span>';nav+=(pg<pc-1?'<span data-pg="'+(pg+1)+'">'+L('다음','Next')+'</span>':'')+'</div>';}
   return bar()+'<table class="bd-tb"><tr><th class="no">'+L('번호','No.')+'</th><th>'+L('제목','Title')+'</th><th class="dt">'+L('작성일','Date')+'</th></tr>'+
-    (rows||'<tr><td colspan="3" class="bd-empty">'+L('글이 없습니다.','No posts.')+'</td></tr>')+'</table>'+nav+'<div class="bd-msg"></div>';
+    (rows||'<tr><td colspan="3" class="bd-empty">'+(!w&&!data[cur]?'…':L('글이 없습니다.','No posts.'))+'</td></tr>')+'</table>'+nav+'<div class="bd-msg"></div>';
 }
 function attHtml(b){
   const f=src(b.f),k=kindOf(b.f),nm=esc(b.name||b.f.split('/').pop());
@@ -358,7 +357,6 @@ async function clip(){
 }
 
 function onClick(e){
-  const s=e.target.closest('[data-sub]');if(s){cur=s.dataset.sub;mode='list';pg=0;view=null;edit=null;pend=[];render();if(wr.onSub)wr.onSub(cur);if(cur!=='w')load(cur).then(render);return;}
   const w=e.target.closest('.bd-wr');if(w){wr.onWrite(w.dataset.w,pg);return;}
   const r=e.target.closest('.bd-row');if(r){view=+r.dataset.id;mode='view';replyTo=null;render();window.scrollTo(0,0);return;}
   if(mode==='view'&&e.target.matches('.bd-att>img')){if(e.target.naturalWidth)zoomOpen(e.target);return;}
@@ -406,14 +404,15 @@ function mount(el,opt){
   const stay=root&&root.isConnected;
   adm=opt.admin||'';lang=opt.lang||'ko';wr=opt;
   if(!stay||(!adm&&mode==='form')){mode='list';view=null;edit=null;pend=[];replyTo=null;pg=0;}
-  if(opt.toWrite){cur='w';mode='list';view=null;edit=null;pend=[];replyTo=null;pg=opt.toWrite.page||0;}
+  if(!opt.keep||opt.sub!==cur){cur=opt.sub;mode='list';view=null;edit=null;pend=[];replyTo=null;pg=opt.page||0;}
   root=document.createElement('div');root.className='bd';
   el.innerHTML='';el.appendChild(root);
   root.addEventListener('click',onClick);root.addEventListener('change',onChange);
   root.addEventListener('input',e=>{if(e.target.matches('textarea.sc-input'))fit(e.target);});
   if(opt.open&&BOARDS.some(b=>b[0]===opt.open.board)){cur=opt.open.board;view=opt.open.id;mode='view';edit=null;pend=[];}
   render();
-  Promise.all(BOARDS.map(b=>load(b[0]))).then(render).catch(()=>render());
+  const k=cur,done=()=>{if(k===cur&&mode!=='form')render();};
+  if(k!=='w')load(k).then(done,done);
 }
-window.Board={mount,PER};
+window.Board={mount,PER,SUBS};
 })();
