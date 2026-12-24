@@ -3,8 +3,9 @@
 (function(){
 const REPO='https://api.github.com/repos/bs2fob/bs2fob.github.io';
 const BOARDS=[['1','자유','Free'],['2','유틸','Utils'],['3','링크','Links'],['0','운영','Notes']];
+const SUBS=[['w','작문','Writing']].concat(BOARDS);
 const PER=15;
-let root=null,adm='',lang='ko',cur='1',view=null,pg=0,mode='list',data={},sha={},pend=[],edit=null,replyTo=null,busy=false,blobs={};
+let root=null,adm='',lang='ko',cur='w',wr={},view=null,pg=0,mode='list',data={},sha={},pend=[],edit=null,replyTo=null,busy=false,blobs={};
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);}
 function L(ko,en){return lang==='en'?en:ko;}
@@ -122,12 +123,18 @@ function posts(){return (data[cur]&&data[cur].posts)||[];}
 function sorted(){const a=posts().slice().sort((x,y)=>y.id-x.id);return a.filter(p=>p.pin).concat(a.filter(p=>!p.pin));}
 
 function bar(){
-  return '<div class="bd-bar">'+BOARDS.map(b=>'<button class="bd-sub'+(b[0]===cur?' on':'')+'" data-sub="'+b[0]+'">'+esc(lang==='en'?b[2]:b[1])+'</button>').join('')+
-    '<span class="bd-sp"></span>'+(adm&&mode==='list'?'<button class="bd-btn" data-act="new">'+L('작성','Write')+'</button>':'')+'</div>';
+  return '<div class="bd-bar">'+SUBS.map(b=>'<button class="bd-sub'+(b[0]===cur?' on':'')+'" data-sub="'+b[0]+'">'+esc(lang==='en'?b[2]:b[1])+'</button>').join('')+
+    '<span class="bd-sp"></span>'+(adm&&mode==='list'&&cur!=='w'?'<button class="bd-btn" data-act="new">'+L('작성','Write')+'</button>':'')+'</div>';
+}
+// 작문 줄은 index.html 이 넘긴 글 목록이며 누르면 사이트의 글 보기로 연다
+function writeRow(p){
+  return '<tr class="bd-row bd-wr" data-w="'+esc(p.stamp)+'"><td class="no">'+esc(p.no)+'</td><td>'+(p.series?'<span class="sr">'+esc(p.series)+'</span>':'')+'<span class="ttl">'+esc(p.title)+'</span>'+(p.tag?'<span class="cm">'+esc(p.tag)+'</span>':'')+
+    '<div class="ld">'+esc(p.lede)+'</div></td><td class="dt">'+esc(p.date)+'</td></tr>';
 }
 function listHtml(){
-  const a=sorted(),pc=Math.max(1,Math.ceil(a.length/PER));pg=Math.min(pg,pc-1);
+  const w=cur==='w',a=w?wr.write||[]:sorted(),pc=Math.max(1,Math.ceil(a.length/PER));pg=Math.min(pg,pc-1);
   const rows=a.slice(pg*PER,pg*PER+PER).map(p=>{
+    if(w)return writeRow(p);
     const c=(p.comments||[]).length;
     return '<tr class="bd-row'+(p.pin?' pin':'')+'" data-id="'+p.id+'"><td class="no">'+(p.pin?L('공지','Notice'):no5(p.id))+'</td><td><span class="ttl">'+esc(p.title)+'</span>'+(c?'<span class="cm">['+c+']</span>':'')+'</td><td class="dt">'+esc(p.date.slice(2,10))+'</td></tr>';
   }).join('');
@@ -351,7 +358,8 @@ async function clip(){
 }
 
 function onClick(e){
-  const s=e.target.closest('[data-sub]');if(s){cur=s.dataset.sub;mode='list';pg=0;view=null;edit=null;pend=[];render();load(cur).then(render);return;}
+  const s=e.target.closest('[data-sub]');if(s){cur=s.dataset.sub;mode='list';pg=0;view=null;edit=null;pend=[];render();if(wr.onSub)wr.onSub(cur);if(cur!=='w')load(cur).then(render);return;}
+  const w=e.target.closest('.bd-wr');if(w){wr.onWrite(w.dataset.w,pg);return;}
   const r=e.target.closest('.bd-row');if(r){view=+r.dataset.id;mode='view';replyTo=null;render();window.scrollTo(0,0);return;}
   if(mode==='view'&&e.target.matches('.bd-att>img')){if(e.target.naturalWidth)zoomOpen(e.target);return;}
   const g=e.target.closest('[data-pg]');if(g){pg=+g.dataset.pg;render();return;}
@@ -396,8 +404,9 @@ function onChange(e){
 
 function mount(el,opt){
   const stay=root&&root.isConnected;
-  adm=opt.admin||'';lang=opt.lang||'ko';
+  adm=opt.admin||'';lang=opt.lang||'ko';wr=opt;
   if(!stay||(!adm&&mode==='form')){mode='list';view=null;edit=null;pend=[];replyTo=null;pg=0;}
+  if(opt.toWrite){cur='w';mode='list';view=null;edit=null;pend=[];replyTo=null;pg=opt.toWrite.page||0;}
   root=document.createElement('div');root.className='bd';
   el.innerHTML='';el.appendChild(root);
   root.addEventListener('click',onClick);root.addEventListener('change',onChange);
@@ -406,5 +415,5 @@ function mount(el,opt){
   render();
   Promise.all(BOARDS.map(b=>load(b[0]))).then(render).catch(()=>render());
 }
-window.Board={mount};
+window.Board={mount,PER};
 })();

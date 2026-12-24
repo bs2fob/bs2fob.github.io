@@ -15,6 +15,9 @@
 .bd-row{cursor:pointer}.bd-row:hover td{background:var(--surface)}.bd-row:hover .ttl{color:var(--accent)}
 .bd-row.pin .no{color:#d4a96a}
 .bd-tb .cm{font-size:11.5px;color:var(--text3);margin-left:6px}
+.bd-wr .no{color:var(--accent);vertical-align:top;padding-top:13px}.bd-wr .dt{vertical-align:top;padding-top:13px}
+.bd-wr .sr{font-size:11.5px;color:var(--text3);margin-right:8px}
+.bd-wr .ld{font-size:12.5px;line-height:1.6;color:var(--text2);margin-top:3px}
 .bd-empty{text-align:center;color:var(--text3);font-size:13px;padding:30px 0}
 .bd-nav{display:flex;justify-content:center;gap:12px;margin-top:20px;font-size:13px;color:var(--text3)}
 .bd-nav b{color:var(--text)}.bd-nav span{cursor:pointer}.bd-nav span:hover{color:var(--accent)}
