@@ -29,6 +29,12 @@ html[lang="en"] .bd-vb p{text-justify:auto}
 .bd-link{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0 0 16px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-sm)}
 .bd-lname{flex:1;font-size:14.5px;font-weight:600;color:var(--text);overflow-wrap:anywhere}
 .bd-link .bd-btn{text-decoration:none;flex-shrink:0}
+.bd-link .bd-btn.on{border-color:var(--accent);color:var(--accent)}
+.bd-yt{display:block;width:100%;aspect-ratio:16/9;margin:0 0 16px;border:1px solid var(--border);border-radius:var(--radius);background:#000}
+.bd-yt.tall{aspect-ratio:9/16;max-width:360px;margin-left:auto;margin-right:auto}
+.bd-ytr{align-items:center;font-size:13.5px;color:var(--text3)}
+.bd-ytr[hidden]{display:none}
+.bd-lin .bd-yts,.bd-lin .bd-yte{width:9em;font-family:'Courier New',monospace}
 .bd-lin{display:flex;gap:6px;margin:6px 0 2px}
 .bd-lin input{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-family:inherit;font-size:14.5px;padding:8px 10px;min-width:0}
 .bd-lin input:focus{outline:none;border-color:var(--accent)}

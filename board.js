@@ -224,15 +224,45 @@ function edBlocksHtml(){
     '<div class="bd-ec"><button class="bd-btn" data-act="up" data-i="'+i+'">↑</button><button class="bd-btn" data-act="down" data-i="'+i+'">↓</button><button class="bd-btn" data-act="bdel" data-i="'+i+'">✕</button></div></div>').join('')+
     '<button class="bd-btn" data-act="addtext">+ '+L('글단락','Text')+'</button>';
 }
+// 유튜브 링크는 주소에서 영상 id 와 시작·끝 초를 읽고, 글에 적은 구간이 있으면 그쪽을 쓴다
+function secs(s){
+  s=String(s||'').trim();
+  if(/^\d+(:\d{1,2}){0,2}$/.test(s))return s.split(':').reduce((a,x)=>a*60+ +x,0);
+  const m=s&&s.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/i);
+  return m?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):NaN;
+}
+function clock(n){
+  if(!n)return '';
+  const h=Math.floor(n/3600),p=x=>String(x).padStart(2,'0'),m=Math.floor(n/60)%60;
+  return (h?h+':'+p(m):m)+':'+p(n%60);
+}
+function ytOf(lk){
+  let u;try{u=new URL(lk.url);}catch(e){return null;}
+  const host=u.hostname.replace(/^(www|m|music)\./,'');
+  const m=host==='youtu.be'?u.pathname.match(/^\/([\w-]{11})(?:\/|$)/)
+    :/^youtube(-nocookie)?\.com$/.test(host)?(u.pathname==='/watch'?[0,u.searchParams.get('v')]:u.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]{11})(?:\/|$)/)):null;
+  if(!m||!/^[\w-]{11}$/.test(m[1]||''))return null;
+  const q=k=>secs(u.searchParams.get(k))||0,own=q('t')||q('start');
+  const start=lk.start==null?own:lk.start,end=lk.end==null?q('end'):lk.end;
+  return {id:m[1],start,end,tall:/^\/shorts\//.test(u.pathname),
+    page:start===own?lk.url:'https://www.youtube.com/watch?v='+m[1]+(start?'&t='+start+'s':'')};
+}
+function ytSrc(y,auto){
+  const q=[y.start?'start='+y.start:'',y.end?'end='+y.end:'',auto?'autoplay=1':''].filter(Boolean).join('&');
+  return 'https://www.youtube-nocookie.com/embed/'+y.id+(q?'?'+q:'');
+}
 function linkHtml(p){
   if(!p.link||!p.link.url)return '';
+  const y=ytOf(p.link);
+  if(y)return '<div class="bd-link"><span class="bd-lname">'+esc(p.link.name||p.link.url)+'</span><button class="bd-btn on" data-act="yt">'+L('바로보기','Watch here')+'</button><a class="bd-btn" href="'+esc(y.page)+'" target="_blank" rel="noopener">'+L('원본보기','Original')+'</a></div>'+
+    '<iframe class="bd-yt'+(y.tall?' tall':'')+'" src="'+esc(ytSrc(y))+'" title="'+esc(p.link.name||p.title)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
   return '<div class="bd-link"><span class="bd-lname">'+esc(p.link.name||p.link.url)+'</span><a class="bd-btn" href="'+esc(p.link.url)+'" target="_blank" rel="noopener">'+L('새창열기','Open')+'</a></div>';
 }
 function formHtml(){
-  const isEd=!!edit,lk=(isEd&&edit.link)||{};
+  const isEd=!!edit,lk=(isEd&&edit.link)||{},y=ytOf(lk);
   return bar()+'<div class="sc-card bd-f"><div class="sc-stamp">'+(isEd?code(cur,edit.id):qcode(new Date()))+'</div>'+
     '<input class="bd-title" placeholder="'+L('제목','Title')+'" value="'+esc(isEd?edit.title:'')+'">'+
-    (cur==='3'?'<div class="bd-lin"><input class="bd-lname-in" placeholder="'+L('링크약칭','Link name')+'" value="'+esc(lk.name||'')+'"><input class="bd-lurl-in" placeholder="https://" value="'+esc(lk.url||'')+'"></div>':'')+
+    (cur==='3'?'<div class="bd-lin"><input class="bd-lname-in" placeholder="'+L('링크약칭','Link name')+'" value="'+esc(lk.name||'')+'"><input class="bd-lurl-in" placeholder="https://" value="'+esc(lk.url||'')+'"></div><div class="bd-lin bd-ytr"'+(y?' data-id="'+y.id+'"':' hidden')+'><span>'+L('재생 구간','Range')+'</span><input class="bd-yts" placeholder="'+L('시작 33:50','From 33:50')+'" value="'+(y?clock(y.start):'')+'"><span>~</span><input class="bd-yte" placeholder="'+L('끝 1:19:34','To 1:19:34')+'" value="'+(y?clock(y.end):'')+'"></div>':'')+
     (isEd?'<div class="bd-eblocks">'+edBlocksHtml()+'</div>':edBox('<textarea class="sc-input bd-body" placeholder="'+L('입력..','Write..')+'"></textarea>'))+
     '<div class="bd-pends">'+pendHtml()+'</div>'+attBar()+
     '<div class="sc-row"><button class="sc-btn" data-act="save">'+L('저장','Save')+'</button><button class="sc-btn ghost" data-act="cancel">'+L('취소','Cancel')+'</button><label class="bd-pin"><input type="checkbox" class="bd-pinck"'+(isEd&&edit.pin?' checked':'')+'> '+L('공지','Notice')+'</label></div><div class="bd-msg"></div></div>';
@@ -269,6 +299,12 @@ async function savePost(){
     if(u&&!/^https?:\/\//i.test(u))u='https://'+u;
     if(!u){msg(L('링크를 넣으십시오.','Enter a link.'));return;}
     link={name:n||u,url:u};
+    if(ytOf(link)){
+      const s=root.querySelector('.bd-yts').value.trim(),t=root.querySelector('.bd-yte').value.trim();
+      link.start=s?secs(s):0;link.end=t?secs(t):0;
+      if(isNaN(link.start)||isNaN(link.end)){msg(L('재생 구간은 33:50 이나 1:19:34 처럼 적으십시오.','Write the range like 33:50 or 1:19:34.'));return;}
+      if(link.end&&link.end<=link.start){msg(L('끝 시각이 시작 시각보다 뒤여야 합니다.','The end must be after the start.'));return;}
+    }
   }
   const old=pin?posts().find(p=>p.pin&&(!edit||p.id!==edit.id)):null;
   if(old&&!confirm(L('기존 공지 「'+old.title+'」 를 지우고 새 공지를 올립니다.','The current notice "'+old.title+'" will be deleted.')))return;
@@ -376,6 +412,7 @@ function onClick(e){
     const done=()=>{a.textContent=L('복사됨','Copied');a.classList.add('done');setTimeout(()=>{a.textContent=L('URL 복사','Copy URL');a.classList.remove('done');},1500);};
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done,()=>prompt('URL',u));else prompt('URL',u);
   }
+  else if(act==='yt'){const p=posts().find(x=>x.id===view),y=p&&ytOf(p.link||{});if(y)root.querySelector('.bd-yt').src=ytSrc(y,true);}
   else if(act==='clip')clip();
   else if(act==='pdel'){pend.splice(i,1);root.querySelector('.bd-pends').innerHTML=pendHtml();}
   else if(act==='up'||act==='down'||act==='bdel'||act==='addtext'){
@@ -400,6 +437,18 @@ function onChange(e){
   inp.value='';root.querySelector('.bd-pends').innerHTML=pendHtml();MdView.fill(root);
 }
 
+// 유튜브 주소를 넣으면 재생 구간 칸을 열고 주소에 든 시각을 채운다
+function syncRange(inp){
+  let u=inp.value.trim();if(u&&!/^https?:\/\//i.test(u))u='https://'+u;
+  const y=ytOf({url:u}),s=root.querySelector('.bd-yts'),t=root.querySelector('.bd-yte');
+  const row=root.querySelector('.bd-ytr');
+  row.hidden=!y;
+  if(!y)return;
+  const other=row.dataset.id&&row.dataset.id!==y.id;
+  row.dataset.id=y.id;
+  if(other||!s.value)s.value=clock(y.start);
+  if(other||!t.value)t.value=clock(y.end);
+}
 function mount(el,opt){
   const stay=root&&root.isConnected;
   adm=opt.admin||'';lang=opt.lang||'ko';wr=opt;
@@ -408,7 +457,7 @@ function mount(el,opt){
   root=document.createElement('div');root.className='bd';
   el.innerHTML='';el.appendChild(root);
   root.addEventListener('click',onClick);root.addEventListener('change',onChange);
-  root.addEventListener('input',e=>{if(e.target.matches('textarea.sc-input'))fit(e.target);});
+  root.addEventListener('input',e=>{if(e.target.matches('textarea.sc-input'))fit(e.target);else if(e.target.matches('.bd-lurl-in'))syncRange(e.target);});
   if(opt.open&&BOARDS.some(b=>b[0]===opt.open.board)){cur=opt.open.board;view=opt.open.id;mode='view';edit=null;pend=[];}
   render();
   const k=cur,done=()=>{if(k===cur&&mode!=='form')render();};
