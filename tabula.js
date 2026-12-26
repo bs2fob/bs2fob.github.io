@@ -12,7 +12,7 @@ try{const OLD='bs2fob-scrawl-';Object.keys(localStorage).forEach(k=>{if(k.indexO
 const CATS=['비망','착즙','기획','용어'];
 const CAT_NEW='착즙';
 const SUBS=[['write','작성'],['weeks','주차'],['search','검색']].concat(CATS.map(c=>[c,c]));
-const CHARS=['✶','✦','✧','⛧','◅','▻','➢'];
+const CHARS=['✶','✦','✧','⛧','◅','▻','➢','※',['[]','   ']];
 
 let root=null;
 let sub='write';
@@ -676,6 +676,18 @@ function fit(ta){
   const h=ta.scrollHeight+parseFloat(getComputedStyle(ta).lineHeight)+ta.offsetHeight-ta.clientHeight;
   ta.style.minHeight=min;ta.style.height=h+'px';
 }
+// 둘째 줄부터는 첫 줄과 다른 들여쓰기를 다음 줄이 이어받는다
+function carryIndent(ta,e){
+  if(!/^insert(LineBreak|Paragraph)$/.test(e.inputType)&&!(e.inputType==='insertText'&&(e.data===null||e.data==='\n')))return;
+  const s=ta.selectionStart,head=ta.value.slice(0,s);
+  if(!head.endsWith('\n'))return;
+  const rows=head.slice(0,-1).split('\n'),lead=r=>r.match(/^[^\S\n]*/)[0];
+  const pad=lead(rows[rows.length-1]);
+  if(rows.length<2||!pad||pad===lead(rows[0]))return;
+  if(!document.execCommand('insertText',false,pad)){ta.setRangeText(pad,s,s,'end');ta.dispatchEvent(new Event('input',{bubbles:true}));}
+}
+// 저장할 글에서 앞뒤 빈 줄만 걷고 첫 줄 들여쓰기는 남긴다
+function tidy(s){return s.replace(/^(?:[^\S\n]*\n)+/,'').trimEnd();}
 function fitAll(){if(live())root.querySelectorAll('textarea.sc-input').forEach(fit);}
 
 function renderPreview(){
@@ -810,14 +822,14 @@ async function uploadAll(qc,list,prog){
 }
 
 async function saveMemo(){
-  const body=$('.sc-input').value.trim();
+  const body=tidy($('.sc-input').value);
   if(!body&&!pending.length)return;
   const btn=$('[data-act=save]');
   const prog=$('.sc-prog');
   btn.disabled=true;
   const qc=buildQcode(new Date());
   const cat=readCat($('.sc-card .sc-tp'));
-  const tIn=$('.sc-card .sc-tailin'),tail=tIn?tIn.value.trim():'';
+  const tIn=$('.sc-card .sc-tailin'),tail=tIn?tidy(tIn.value):'';
   let attachments;
   try{attachments=await uploadAll(qc,pending,prog);}
   catch(e){btn.disabled=false;alert(`파일 업로드 실패: ${e.message}`);return;}
@@ -865,7 +877,7 @@ async function onClick(e){
     if(act==='blk-add'){const it=edItem({t:''});if(b.dataset.top)ed.items.unshift(it);else ed.items.push(it);k=it.k;}
     if(ed.open.has(k)){
       ed.open.delete(k);
-      const v=edText(k).trim();
+      const v=tidy(edText(k));
       if(v)setEdText(k,v);else ed.items=ed.items.filter(x=>x.k!==k);
     }else ed.open.add(k);
     renderEdit();
@@ -879,7 +891,7 @@ async function onClick(e){
     return;
   }
   if(act==='char'){
-    const ta=b.closest('.sc-ed').querySelector('textarea'),s=ta.selectionStart,t=b.textContent;
+    const ta=b.closest('.sc-ed').querySelector('textarea'),s=ta.selectionStart,t=b.dataset.t;
     ta.value=ta.value.slice(0,s)+t+ta.value.slice(ta.selectionEnd);
     ta.selectionStart=ta.selectionEnd=s+t.length;ta.focus();fit(ta);
     if(ta.dataset.k&&ed)setEdText(ta.dataset.k,ta.value);
@@ -963,7 +975,7 @@ async function onClick(e){
     const fresh=new Map(editPending.map((p,i)=>[p,added[i].filename]));
     dropEditPending();
     if(added.length)m.attachments=(m.attachments||[]).concat(added);
-    setBlocks(m,ed.items.map(it=>it.p?{f:fresh.get(it.p)}:it.f?{f:it.f}:{t:(it.t||'').trim()}).filter(x=>x.f||x.t));
+    setBlocks(m,ed.items.map(it=>it.p?{f:fresh.get(it.p)}:it.f?{f:it.f}:{t:tidy(it.t||'')}).filter(x=>x.f||x.t));
     ed=null;
     saveEd();
     setCat(m,readCat(ctl.querySelector('.sc-tp')));
@@ -1017,7 +1029,7 @@ function attachBarHtml(){
 }
 
 function charsHtml(){
-  return `<div class="sc-chars">${CHARS.map(c=>`<button class="sc-char" data-act="char">${c}</button>`).join('')}</div>`;
+  return `<div class="sc-chars">${CHARS.map(c=>{const [n,t]=Array.isArray(c)?c:[c,c];return `<button class="sc-char" data-act="char" data-t="${t}">${n}</button>`;}).join('')}</div>`;
 }
 
 function mount(el){
@@ -1067,6 +1079,7 @@ function mount(el){
     fit(e.target);
     if(e.target.dataset.k&&ed)setEdText(e.target.dataset.k,e.target.value);
     if(e.target.matches('.sc-card .sc-tailin'))lsSet(LS.tail,e.target.value);
+    carryIndent(e.target,e);
   });
   root.addEventListener('change',e=>{if(ed&&e.target.closest('.sc-edctl'))saveEd();});
   const ta=$('.sc-input');
