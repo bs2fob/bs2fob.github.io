@@ -246,6 +246,41 @@ var Fig = (function(){
     } };
   };
 
+  // 03_1 맨땅과 숲이 햇빛을 흩뜨리는 길
+  S.forest = function(a){
+    var x = lux(a), R = rng(52), TR = [], ST = starry(60, 17), i;
+    function grow(cx, h, dep){
+      var T = { s: [], tip: [], root: [] };
+      function go(px, py, an, len, k, max, path, dn){
+        var ex = px + Math.cos(an) * len * .82, ey = py + Math.sin(an) * len, p = path.concat([[ex, ey]]); T.s.push([px, py, ex, ey, (max - k + 1) / max, dn]);
+        if (k >= max) { (dn ? T.root : T.tip).push(p); return; }
+        var n = k > 1 && R() < .3 ? 3 : 2; for (var j = 0; j < n; j++) { var sp = dn ? .62 : .5, na = an + (n === 3 ? j - 1 : j * 2 - 1) * sp * (.7 + R() * .6), up = dn ? 1.57 : -1.57; na += (up - na) * (dn ? .1 : .08); go(ex, ey, na, len * (dn ? .74 : .78) * (.85 + R() * .3), k + 1, max, p, dn); }
+      }
+      go(cx, 0, -1.57 + (R() - .5) * .1, h * .3, 1, dep, [[cx, 0]], 0); [-1, 0, 1].forEach(function(o){ go(cx, 0, 1.57 + o * .75, h * .12, 1, 4, [[cx, 0]], 1); }); return T;
+    }
+    TR = [grow(.46, .33, 6), grow(.87, .35, 6), grow(.67, .43, 6)];
+    return { warm: 9, step: function(){}, draw: function(){
+      var W = a.W, H = a.H, d = a.d, g = a.g, t = a.t, gy = H * .72, sx = W * .25, sy = H * .16, xb = W * .33, WA = '#62c4ff', k, m;
+      function pt(p){ var sw = p[1] < 0 ? Math.sin(t * 1.1 + p[0] * 9) * p[1] * p[1] * 14 : 0; return [p[0] * W + sw, gy + p[1] * H]; }
+      function along(L, u){ var f = u * (L.length - 1), i = Math.min(L.length - 2, Math.floor(f)), p = pt(L[i]), q = pt(L[i + 1]); return [mix(p[0], q[0], f - i), mix(p[1], q[1], f - i)]; }
+      x.leaf = function(px, py, r){ x.spark(px, py, r * 1.25, '#0f5a3c', .9); }; x.sky(P3.fi, sx, sy, W * .62, '#041214'); x.on(); ST.forEach(function(s){ x.spark(s[0] * W, s[1] * H * .6, 2 * s[3], P3.mi, .2 + .2 * Math.sin(t * 1.4 + s[2])); }); x.off();
+      var q = g.createLinearGradient(0, gy, 0, H); q.addColorStop(0, '#3a2016'); q.addColorStop(1, '#120d0f'); g.fillStyle = q; g.fillRect(0, gy, W, H - gy); q = g.createLinearGradient(xb - W * .05, 0, xb + W * .08, 0); q.addColorStop(0, 'rgba(8,40,38,0)'); q.addColorStop(1, 'rgba(8,40,38,.9)'); g.fillStyle = q; g.fillRect(xb - W * .05, gy, W, H - gy);
+      for (k = 0; k < 7; k++) { var cx = W * (.03 + k * .042); d.line([cx, gy, cx + 5, gy + 9, cx - 2, gy + 17 + (k % 3) * 5], 'rgba(10,5,4,.75)', 1.5); }
+      x.on(); for (k = 0; k < 3; k++) { var L = []; for (m = 0; m <= 40; m++) L.push(W * m / 40, H - 7 - k * 4 + Math.sin(m * .5 + t * (1 + k * .3) + k) * 2.4); d.line(L, rgba(WA, .5 - k * .13), 2); }
+      var pu = 1 + .05 * Math.sin(t * 2.4); x.spark(sx, sy, H * .42 * pu, P3.fi, .65); x.spark(sx, sy, H * .2 * pu, P3.go, 1); x.spark(sx, sy, H * .1, '#ffffff', 1);
+      for (k = 0; k < 15; k++) { var bx = W * (.02 + k * .0205), B = [], hh = H * (.2 + .08 * Math.sin(k * 2.3)); for (m = 0; m <= 14; m++) B.push(bx + Math.sin(m * .75 - t * 4 + k) * 3.6, gy - 2 - hh * m / 14); for (m = 0; m < 14; m += 2) d.line(B.slice(m * 2, m * 2 + 6), rgba(m < 6 ? P3.re : P3.fi, .75 * (1 - m / 14)), 2.2); }
+      x.spark(W * .16, gy, W * .2, P3.re, .45); x.off();
+      TR.forEach(function(T){ T.s.forEach(function(s){ var p = pt([s[0], s[1]]), e = pt([s[2], s[3]]); if (!s[5] && s[4] < .55) x.leaf(e[0], e[1], H * .04); d.line([p[0], p[1], e[0], e[1]], s[5] ? '#7a5138' : '#6b4630', (s[5] ? 3.4 : 8) * s[4] * s[4] * H / 300 + .9); }); });
+      x.on(); TR.forEach(function(T, j){
+        T.tip.forEach(function(L, i){ var p = pt(L[L.length - 1]), w = .6 + .4 * Math.sin(t * 2.2 + i * 2.4 + j); x.spark(p[0], p[1], H * (.034 + .012 * w), i % 5 === 0 ? P3.go : i % 3 ? '#27b36f' : P3.te, .5 + .3 * w); });
+        var N = j === 2 ? 34 : 18; for (k = 0; k < N; k++) { var u = (t * .17 + k * .618) % 1, rt = T.root[(k * 5) % T.root.length], tp = T.tip[(k * 7) % T.tip.length], o = u < .3 ? along(rt, 1 - u / .3) : along(tp, (u - .3) / .7); x.spark(o[0], o[1], 7.5, WA, 1); x.spark(o[0], o[1], 3, '#ffffff', 1); }
+        N = j === 2 ? 46 : 26; for (k = 0; k < N; k++) { var u = (t * .13 + k * .618) % 1, L = T.tip[(k * 11) % T.tip.length], p = pt(L[L.length - 1]), al = Math.sin(u * 3.1416); x.spark(p[0] + Math.sin(u * 5 + k) * W * .018 + u * W * .02, p[1] - u * H * .42, H * (.018 + .05 * u), k % 3 ? '#a9e4ff' : WA, .6 * al); if (k % 2) { var V = []; for (m = 0; m < 7; m++) V.push(p[0] + Math.sin((u + m * .03) * 9 + k) * W * .008 + u * W * .02, p[1] - (u + m * .03) * H * .42); d.line(V, rgba(WA, .55 * al), 1.4); } }
+      });
+      for (k = 0; k < 54; k++) { var u = (t * .42 + k * .618) % 1, tx, ty, b = k % 3 === 0; if (b) { tx = W * (.02 + .3 * ((k * .377) % 1)); ty = gy; } else { var T = TR[k % 3 === 1 ? 2 : k % 2], L = T.tip[(k * 13) % T.tip.length], p = pt(L[L.length - 1]); tx = p[0]; ty = p[1]; } var f = Math.min(1, u / .8), px = mix(sx, tx, f), py = mix(sy, ty, f), dx = tx - sx, dy = ty - sy, l = Math.hypot(dx, dy) || 1; if (u < .8) { d.line([px - dx / l * 13, py - dy / l * 13, px, py], rgba(P3.go, .8), 1.6); x.spark(px, py, 6, P3.go, 1); } else { var z = (u - .8) / .2; x.spark(tx, ty, 9 + 14 * z, b ? P3.re : P3.go, 1 - z); } }
+      x.off(); d.txt(a.L('맨땅', 'Bare ground'), 16, H - 30, { c: '#ffffff', b: 1, s: 14.5 }); d.txt(a.L('숲', 'Forest'), W - 16, H - 30, { a: 'right', c: '#ffffff', b: 1, s: 14.5 });
+    } };
+  };
+
   // 03_2 이름표가 붙은 채일 때와 떼어 볼 때
   S.tag = function(a){
     var x = lux(a), R = rng(8), B = [], ST = starry(90, 14), FF = starry(22, 31), i, W3 = a.L('위험|바람?|먹이?', 'Danger|Wind?|Food?').split('|'), CO = [P3.re, P3.te, P3.go];
