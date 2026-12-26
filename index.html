@@ -111,7 +111,6 @@
 #latest{max-width:680px;margin:0 auto;padding-top:34px;border-top:1px solid var(--border)}
 #latest .post-head{padding-block:0 12px}
 #latest .post-title{font-size:26px}
-.latest-mark{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:16px;text-align:center}
 
 .stamp-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:12px}
 .stamp-row .post-stamp{margin-top:0}
@@ -217,11 +216,11 @@
   var UI = {
     ko: { sub: '확보된 거점',
           fail: '목록을 불러오지 못했습니다.',
-          fallback: '한국어 원문', del: '삭제', edit: '수정', copy: 'URL 복사', copied: '복사됨', pending: '반영 중', latest: '최근 글', back: '← 목록', prev: '이전 글', next: '다음 글',
+          fallback: '한국어 원문', del: '삭제', edit: '수정', copy: 'URL 복사', copied: '복사됨', pending: '반영 중', back: '← 목록', prev: '이전 글', next: '다음 글',
           tabula: '관리서판' },
     en: { sub: 'Established footholds',
           fail: 'Failed to load the index.',
-          fallback: 'Korean original', del: 'Del', edit: 'Edit', copy: 'Copy URL', copied: 'Copied', pending: 'Publishing', latest: 'Latest', back: '← Index', prev: 'Previous', next: 'Next',
+          fallback: 'Korean original', del: 'Del', edit: 'Edit', copy: 'Copy URL', copied: 'Copied', pending: 'Publishing', back: '← Index', prev: 'Previous', next: 'Next',
           tabula: 'Tabula' }
   };
 
@@ -657,21 +656,15 @@
     showEntry();
   }
 
-  // 인지공리 목록 아래에 첫 화면은 최근 세트의 첫 편, 그 밖에는 고른 부의 첫 글을 띄운다
+  // 인지공리 목록 아래에 고른 부의 첫 글을 띄운다
   function showEntry(){
     latestEl.hidden = true;
     latestEl.innerHTML = '';
-    var entry = tab !== DEFAULT_TAB ? null : home ? entryPost(posts) : partFirst();
+    var entry = tab === DEFAULT_TAB ? partFirst() : null;
     if (!entry) return;
     fitViewport(READ_WIDTH);
     var box = document.createElement('div');
     latestEl.appendChild(box);
-    if (home) {
-      var mark = document.createElement('div');
-      mark.className = 'latest-mark';
-      mark.textContent = UI[lang].latest;
-      box.appendChild(mark);
-    }
     load(entry, box, function(){
       if (box.parentNode !== latestEl) return;
       var nav = document.createElement('nav');
@@ -694,19 +687,6 @@
     home = false;
     history.replaceState({ stamp: null, tab: tab, page: 0, part: set }, '', location.pathname);
     showEntry();
-  }
-
-  // 첫 화면에는 가장 최근 세트의 첫 편을 띄워 세트 입구에서 읽기 시작하게 한다
-  function entryPost(mine){
-    var top = mine[0];
-    if (!top || !pick(top)) return null;
-    if (!top.no) return top;
-    var set = top.no.split('_')[0];
-    for (var i = 0; i < mine.length; i++) {
-      var p = mine[i];
-      if (seriesName(p) === seriesName(top) && (p.no === set + '_1' || p.no === set + '_0') && pick(p)) return p;
-    }
-    return top;
   }
 
   // 게시판의 작문 줄 하나
