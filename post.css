@@ -67,22 +67,7 @@ figcaption{font-size:12px;color:#72726a;margin-top:9px}
 /* 움직이는 그림 판 */
 .fig-plate{background:#0a1520;border:1px solid #1d3240;border-radius:var(--radius);overflow:hidden;font-family:'Noto Sans KR',-apple-system,'Segoe UI',sans-serif}
 .fig-plate canvas{display:block;width:100%}
-.fig-read{min-height:42px;padding:10px 16px;border-top:1px solid #1d3240;color:#e2ebf0;font-size:13.5px;line-height:1.6}
-.fig-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:0 16px 13px}
-.fig-bar button{font:inherit;font-size:12.5px;line-height:1;color:#93a7b2;background:none;border:1px solid #2a4353;border-radius:6px;padding:8px 11px;cursor:pointer}
-.fig-bar button:hover{color:#e2ebf0;border-color:#3aa9c4}
-.fig-bar button:focus-visible,.fig-bar input:focus-visible{outline:2px solid #3aa9c4;outline-offset:2px}
-.fig-play{margin-left:auto}
-.fig-seg{display:inline-flex}
-.fig-seg button{border-radius:0;margin-left:-1px}
-.fig-seg button:first-child{border-radius:6px 0 0 6px;margin-left:0}
-.fig-seg button:last-child{border-radius:0 6px 6px 0}
-.fig-seg button[aria-pressed=true]{color:#e2ebf0;background:#17394a;border-color:#3aa9c4;position:relative}
-.fig-bar label{display:inline-flex;align-items:center;gap:9px;font-size:12.5px;line-height:1;color:#93a7b2}
-.fig-bar input[type=range]{width:120px;accent-color:#3aa9c4}
-.fig-bar output{min-width:44px;color:#e2ebf0;font-variant-numeric:tabular-nums}
 figure.live>img{display:none}
-@media(max-width:620px){.fig-read{min-height:64px}}
 @media print{figure.live>img{display:block}.fig-plate{display:none}}
 /* 영상 구간 삽입. 글 머리에 두고 아래에 영상 게시일과 원제목을 단다 */
 .clip{margin:0 0 40px}
