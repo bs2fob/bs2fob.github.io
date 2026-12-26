@@ -21,9 +21,9 @@
 <meta property="og:title" content="텐서와 JSON">
 <meta property="og:description" content="축좌표계의 초점은 좌표값이다. JSON은 축명을 기준으로 좌표값을 쌍으로 엮어 나르는 그릇이다.">
 <meta property="og:url" content="https://bs2fob.com/p/26w391v173_tensor.ko.html">
-<meta property="og:image" content="https://bs2fob.com/p/img/26w391v173_qm01.webp?v=2">
+<meta property="og:image" content="https://bs2fob.com/p/img/26w391v173_js01.webp?v=2">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "텐서와 JSON", "description": "축좌표계의 초점은 좌표값이다. JSON은 축명을 기준으로 좌표값을 쌍으로 엮어 나르는 그릇이다.", "inLanguage": "ko", "url": "https://bs2fob.com/p/26w391v173_tensor.ko.html", "mainEntityOfPage": "https://bs2fob.com/p/26w391v173_tensor.ko.html", "image": "https://bs2fob.com/p/img/26w391v173_qm01.webp?v=2", "author": {"@type": "Person", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "publisher": {"@type": "Person", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "isPartOf": {"@type": "WebSite", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "datePublished": "2026-09-21T17:30:00+09:00"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "텐서와 JSON", "description": "축좌표계의 초점은 좌표값이다. JSON은 축명을 기준으로 좌표값을 쌍으로 엮어 나르는 그릇이다.", "inLanguage": "ko", "url": "https://bs2fob.com/p/26w391v173_tensor.ko.html", "mainEntityOfPage": "https://bs2fob.com/p/26w391v173_tensor.ko.html", "image": "https://bs2fob.com/p/img/26w391v173_js01.webp?v=2", "author": {"@type": "Person", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "publisher": {"@type": "Person", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "isPartOf": {"@type": "WebSite", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "datePublished": "2026-09-21T17:30:00+09:00"}</script>
 <!--/seo-->
 </head>
 <body>
@@ -47,15 +47,15 @@
     <p>온도 하나는 숫자 하나로 적힌다. 한 벌로 늘어놓을 것이 없는 이런 양이 스칼라이고 랭크는 0이다. 바람은 숫자 하나로 적을 수 없다. 동서로 얼마.. 남북으로 얼마.. 위아래로 얼마를 한 벌로 적어야 한다. 이렇게 축좌표계를 세우고 적은 좌표값 한 벌이 벡터이고 랭크는 1이다. 그 한 벌을 다시 줄지어 늘어놓으면 행렬이 되고 랭크는 2가 된다. 늘어놓기를 한 번 더 겹칠 때마다 랭크가 하나씩 오른다.</p>
     <p>축수는 한 벌에 담기는 좌표값의 개수를 정하고 랭크는 바꾸지 않는다. 3축좌표계의 벡터든 768축좌표계의 벡터든 랭크는 1이다. 스칼라와 벡터와 행렬은 랭크 0과 1과 2인 텐서에 붙은 별명이고.. 텐서는 랭크가 몇이든 이 전부를 부르는 이름이다. 이것은 늘어놓은 모양만 보고 부른 이름이다. 모양 말고 무엇이 더 있어야 텐서로 치는지에서 두 가지 텐서가 갈라진다.</p>
     <figure class="fig" data-fig="rank" data-lang="ko">
-      <img src="img/fig_rank.ko.webp" alt="값 하나.. 한 줄.. 줄을 늘어놓은 판.. 그 판을 겹친 묶음. 축수를 바꿔도 랭크는 그대로이다." width="1280" height="640" loading="lazy">
+      <img src="img/fig_rank.ko.webp?v=2" alt="값 하나.. 한 줄.. 줄을 늘어놓은 판.. 그 판을 겹친 묶음. 축수를 바꿔도 랭크는 그대로이다." width="1280" height="640" loading="lazy">
       <figcaption>값 하나.. 한 줄.. 줄을 늘어놓은 판.. 그 판을 겹친 묶음. 축수를 바꿔도 랭크는 그대로이다.</figcaption>
     </figure>
 
     <h2 id="tensor-fork">2. 물리적 텐서와 딥러닝 텐서의 분기</h2>
     <p>요즘 유튜브 같은 데서 말하는 텐서는 대부분 LLM의 텐서이다. 물리학에서 쓰는 텐서는 그보다 오래되었고 뜻도 다르다. 그 뜻은 적힌 숫자와 숫자가 가리키는 것이 따로 노는 장면에서 잘 보인다. 하이젠베르크의 행렬역학에서 시작된 양자역학이 그런 장면을 보여 준다. 상태를 담은 벡터는 직접 관측되지 않고.. 관측할 수 있는 양은 그 벡터에 작용하는 행렬로 표현되고.. 측정값은 그 행렬이 허용하는 값 가운데 하나로 나온다. 여기서 기준이 되는 축을 바꾸면 벡터와 행렬에 적힌 숫자는 함께 달라지지만 나올 수 있는 측정값은 달라지지 않는다. 숫자는 바뀌어도 가리키는 것은 그대로라는 이 생각이 물리학 텐서의 바탕에도 있다.</p>
 
-    <figure>
-      <img src="img/26w391v173_qm01.webp?v=2" alt="안개 낀 상자 속 화살표는 보이지 않고.. 격자를 거친 뒤에야 눈금 하나에 점이 찍힌다." width="1280" height="548" loading="lazy">
+    <figure class="fig" data-fig="quantum" data-lang="ko">
+      <img src="img/fig_quantum.ko.webp" alt="안개 낀 상자 속 화살표는 보이지 않고.. 격자를 거친 뒤에야 눈금 하나에 점이 찍힌다." width="1280" height="640" loading="lazy">
       <figcaption>안개 낀 상자 속 화살표는 보이지 않고.. 격자를 거친 뒤에야 눈금 하나에 점이 찍힌다.</figcaption>
     </figure>
 
@@ -63,7 +63,7 @@
 
     <p>그러니 둘을 가르는 것은 랭크도 축수도 아니고.. 좌표를 바꿀 때 지켜야 할 약속이 있느냐이다. 쇠막대를 누를 때 막대 안쪽의 면마다 단위 면적에 얼마의 힘이 걸리는지를 적는 응력 텐서를 보자. 면이 어느 쪽을 향하는지에 한 겹.. 힘이 어느 쪽으로 걸리는지에 한 겹이 필요하므로 랭크는 2이다. 두 겹이 모두 같은 3축을 쓰므로 좌표값은 3×3개이다. 축을 비스듬히 돌리면 아홉 칸에 적힌 값이 달라진다. 축을 돌렸다고 막대 안의 응력 상태가 바뀌지는 않는다. 같은 상태를 다른 축으로 적는 것이므로 아홉 값은 정해진 규칙대로 함께 달라져야 한다. 이 규칙이 변환규칙이다. 물리학에서는 이 규칙을 따라야 텐서로 인정한다. 좌표값은 좌표계마다 달라도 가리키는 것은 하나이므로 물리적 텐서는 좌표계에 매이지 않는다. <a class="xref" href="26w391v171_transform.ko.html" target="_blank" rel="noopener">&lt;인지공리04_2&gt;</a>에서 본 형식 층의 변환이 이것이다.</p>
     <figure class="fig" data-fig="stress" data-lang="ko">
-      <img src="img/fig_stress.ko.webp" alt="축을 돌리면 적힌 값은 달라져도 막대 안의 응력 상태는 그대로이다." width="1280" height="640" loading="lazy">
+      <img src="img/fig_stress.ko.webp?v=2" alt="축을 돌리면 적힌 값은 달라져도 막대 안의 응력 상태는 그대로이다." width="1280" height="640" loading="lazy">
       <figcaption>축을 돌리면 적힌 값은 달라져도 막대 안의 응력 상태는 그대로이다.</figcaption>
     </figure>
 
@@ -101,7 +101,7 @@
   <footer class="post-foot">26w391v173_0921 Bs2FoB</footer>
 
 </div>
-<script src="../fig.js?v=1"></script>
+<script src="../fig.js?v=2"></script>
 <script>(function(){if(/X11; Linux/.test(navigator.userAgent))return;var s=document.createElement('script');s.async=true;s.src='//gc.zgo.at/count.js';s.dataset.goatcounter='https://bs2fob.goatcounter.com/count';document.body.appendChild(s);})();</script>
 </body>
 </html>

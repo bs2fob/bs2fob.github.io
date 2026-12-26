@@ -21,9 +21,9 @@
 <meta property="og:title" content="Tensors and JSON">
 <meta property="og:description" content="In an axis coordinate system, only the coordinates are in focus. JSON is the container that pairs them with axis names and carries them.">
 <meta property="og:url" content="https://bs2fob.com/p/26w391v173_tensor.en.html">
-<meta property="og:image" content="https://bs2fob.com/p/img/26w391v173_qm01.webp?v=2">
+<meta property="og:image" content="https://bs2fob.com/p/img/26w391v173_js01.webp?v=2">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Tensors and JSON", "description": "In an axis coordinate system, only the coordinates are in focus. JSON is the container that pairs them with axis names and carries them.", "inLanguage": "en", "url": "https://bs2fob.com/p/26w391v173_tensor.en.html", "mainEntityOfPage": "https://bs2fob.com/p/26w391v173_tensor.en.html", "image": "https://bs2fob.com/p/img/26w391v173_qm01.webp?v=2", "author": {"@type": "Person", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "publisher": {"@type": "Person", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "isPartOf": {"@type": "WebSite", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "datePublished": "2026-09-21T17:30:00+09:00"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Tensors and JSON", "description": "In an axis coordinate system, only the coordinates are in focus. JSON is the container that pairs them with axis names and carries them.", "inLanguage": "en", "url": "https://bs2fob.com/p/26w391v173_tensor.en.html", "mainEntityOfPage": "https://bs2fob.com/p/26w391v173_tensor.en.html", "image": "https://bs2fob.com/p/img/26w391v173_js01.webp?v=2", "author": {"@type": "Person", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "publisher": {"@type": "Person", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "isPartOf": {"@type": "WebSite", "name": "Bs2FoB", "url": "https://bs2fob.com/"}, "datePublished": "2026-09-21T17:30:00+09:00"}</script>
 <!--/seo-->
 </head>
 <body>
@@ -47,15 +47,15 @@
     <p>One temperature is written with one number. A quantity like this, with nothing to lay out in a set, is a scalar, and its rank is 0. You can't write the wind with one number. You need a set of them, so much east to west, so much north to south, so much up and down. One set of coordinate values like this, written down after setting up an axis coordinate system, is a vector, and its rank is 1. Lay those sets out in a row and you have a matrix, rank 2. Each further layer raises the rank by one.</p>
     <p>The number of axes sets how many coordinate values go into one set, and it doesn't change the rank. A vector in a 3-axis coordinate system and one in a 768-axis coordinate system both have rank 1. Scalar, vector, and matrix are nicknames for tensors of rank 0, 1, and 2, and tensor is the name for all of them, whatever the rank. This is a name given by looking only at the shape of the layout. The two kinds of tensor part ways over what it takes, besides the shape, to count as a tensor.</p>
     <figure class="fig" data-fig="rank" data-lang="en">
-      <img src="img/fig_rank.en.webp" alt="One value, a row, a sheet of rows, a stack of sheets. Changing the axis count leaves the rank alone." width="1280" height="640" loading="lazy">
+      <img src="img/fig_rank.en.webp?v=2" alt="One value, a row, a sheet of rows, a stack of sheets. Changing the axis count leaves the rank alone." width="1280" height="640" loading="lazy">
       <figcaption>One value, a row, a sheet of rows, a stack of sheets. Changing the axis count leaves the rank alone.</figcaption>
     </figure>
 
     <h2 id="tensor-fork">2. Physical tensors and deep learning tensors part ways</h2>
     <p>When people talk about tensors on YouTube and the like these days, they mostly mean the tensors in LLMs. The tensor used in physics is older, and it means something else. That meaning is easiest to see where the written numbers and what they point to come apart. Quantum mechanics, which began with Heisenberg's matrix mechanics, gives us a case. The vector that holds a state is never observed directly. A quantity you can observe is represented by a matrix acting on that vector, and a measurement comes out as one of the values the matrix allows. Change the axes you're using as a reference, and the numbers in the vector and the matrix change together, but the values a measurement can give don't. The numbers change and what they point to stays put. The same idea lies underneath the tensor in physics.</p>
 
-    <figure>
-      <img src="img/26w391v173_qm01.webp?v=2" alt="The arrow in the fogged box cannot be seen; only after passing the grid does a dot land on one tick." width="1280" height="548" loading="lazy">
+    <figure class="fig" data-fig="quantum" data-lang="en">
+      <img src="img/fig_quantum.en.webp" alt="The arrow in the fogged box cannot be seen; only after passing the grid does a dot land on one tick." width="1280" height="640" loading="lazy">
       <figcaption>The arrow in the fogged box cannot be seen; only after passing the grid does a dot land on one tick.</figcaption>
     </figure>
 
@@ -63,7 +63,7 @@
 
     <p>So what separates the two is neither the rank nor the number of axes. It's whether there's an agreement that has to be kept when you change coordinates. Take the stress tensor, which records how much force falls on each unit of area, for every plane you could cut inside a steel bar, when you press on it. You need one layer for which way the plane faces and one for which way the force acts, so the rank is 2. Both layers use the same three axes, so there are 3×3 coordinate values. Turn the axes at an angle and the values in the nine boxes change. The state of stress inside the bar doesn't change because you turned the axes. You're writing the same state in other axes, so the nine values have to change together by a fixed rule. That's the transformation rule, and in physics a quantity has to follow it to be accepted as a tensor. The coordinate values differ from one coordinate system to another, but they all point to one thing, so a physical tensor isn't tied to any one coordinate system. This is the transformation at the formal level that we saw in <a class="xref" href="26w391v171_transform.en.html" target="_blank" rel="noopener">&lt;Cognitive Axioms 04_2&gt;</a>.</p>
     <figure class="fig" data-fig="stress" data-lang="en">
-      <img src="img/fig_stress.en.webp" alt="Turn the axes and the written values change; the stress inside the bar does not." width="1280" height="640" loading="lazy">
+      <img src="img/fig_stress.en.webp?v=2" alt="Turn the axes and the written values change; the stress inside the bar does not." width="1280" height="640" loading="lazy">
       <figcaption>Turn the axes and the written values change; the stress inside the bar does not.</figcaption>
     </figure>
 
@@ -101,7 +101,7 @@
   <footer class="post-foot">26w391v173_0921 Bs2FoB</footer>
 
 </div>
-<script src="../fig.js?v=1"></script>
+<script src="../fig.js?v=2"></script>
 <script>(function(){if(/X11; Linux/.test(navigator.userAgent))return;var s=document.createElement('script');s.async=true;s.src='//gc.zgo.at/count.js';s.dataset.goatcounter='https://bs2fob.goatcounter.com/count';document.body.appendChild(s);})();</script>
 </body>
 </html>
