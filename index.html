@@ -280,10 +280,21 @@
   paintChrome();
   startClock();
   loadHits();
-  fetch('posts.json?t=' + Date.now())
-    .then(function(r){ return r.json(); })
-    .then(function(d){
-      posts = d;
+  // 목록은 받을 때까지 다시 받고, 뒤따르는 스크립트가 모두 실린 뒤에 화면을 연다
+  var scripts = new Promise(function(ok){
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ok); else ok();
+  });
+  function loadPosts(n){
+    return fetch('posts.json?t=' + Date.now())
+      .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+      .catch(function(){
+        if (n > 1) listEl.innerHTML = '<div class="empty">' + UI[lang].fail + '</div>';
+        return new Promise(function(ok){ setTimeout(ok, Math.min(5000, 400 * Math.pow(2, n))); }).then(function(){ return loadPosts(n + 1); });
+      });
+  }
+  Promise.all([loadPosts(0), scripts])
+    .then(function(got){
+      posts = got[0];
       posts.sort(function(a, b){ return (b.stamp || '').localeCompare(a.stamp || ''); });
       var shared = sharedPost(), sb = sharedBoard();
       if (sb) {
@@ -295,9 +306,6 @@
         history.replaceState({ stamp: null, tab: DEFAULT_TAB, page: 0, home: true }, '', location.pathname);
       }
       apply(history.state || {});
-    })
-    .catch(function(){
-      listEl.innerHTML = '<div class="empty">' + UI[lang].fail + '</div>';
     });
 
   // 공유 중간 페이지(s/)가 넘겨준 ?p=스탬프&lang=언어 로 들어오면 그 글을 열고 주소창은 사이트 주소만 남긴다
