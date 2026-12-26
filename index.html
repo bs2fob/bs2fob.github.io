@@ -464,7 +464,7 @@
     try { localStorage.setItem(STORE, next); } catch (e) {}
     cache = {};
     paintChrome();
-    apply({ stamp: current, tab: tab, page: page, keep: true });
+    apply({ stamp: current, tab: tab, page: page, home: home, keep: true });
   }
 
   function paintChrome(){
@@ -650,25 +650,50 @@
     latestEl.innerHTML = '';
     renderTabs();
     if (tab === 'tabula') { Tabula.mount(listEl); return; }
-    Board.mount(listEl, { admin: adminToken(), lang: lang, sub: tab, page: page, part: part, keep: keep, open: boardOpen, write: writings().map(writeRow), onWrite: openWrite, fit: function(on){ if (!current && tab !== 'tabula') fitViewport(on ? READ_WIDTH : 0); } });
+    Board.mount(listEl, { admin: adminToken(), lang: lang, sub: tab, page: page, part: part, keep: keep, open: boardOpen, write: writings().map(writeRow), onWrite: openWrite, onPart: openPart, fit: function(on){ if (!current && tab !== 'tabula') fitViewport(on ? READ_WIDTH : 0); } });
     boardOpen = null;
     keep = true;
 
-    var entry = home && entryPost(posts);
-    if (entry) {
-      fitViewport(READ_WIDTH);
+    showEntry();
+  }
+
+  // 인지공리 목록 아래에 첫 화면은 최근 세트의 첫 편, 그 밖에는 고른 부의 첫 글을 띄운다
+  function showEntry(){
+    latestEl.hidden = true;
+    latestEl.innerHTML = '';
+    var entry = tab !== DEFAULT_TAB ? null : home ? entryPost(posts) : partFirst();
+    if (!entry) return;
+    fitViewport(READ_WIDTH);
+    var box = document.createElement('div');
+    latestEl.appendChild(box);
+    if (home) {
       var mark = document.createElement('div');
       mark.className = 'latest-mark';
       mark.textContent = UI[lang].latest;
-      latestEl.appendChild(mark);
-      load(entry, latestEl, function(){
-        var nav = document.createElement('nav');
-        nav.className = 'post-nav';
-        latestEl.appendChild(nav);
-        renderPostNav(entry, nav);
-        latestEl.hidden = !home;
-      });
+      box.appendChild(mark);
     }
+    load(entry, box, function(){
+      if (box.parentNode !== latestEl) return;
+      var nav = document.createElement('nav');
+      nav.className = 'post-nav';
+      box.appendChild(nav);
+      renderPostNav(entry, nav);
+      latestEl.hidden = false;
+    });
+  }
+
+  function partFirst(){
+    var list = writings();
+    return list.filter(function(p){ return Board.partOf(p) === part; })[0] || list[0] || null;
+  }
+
+  // 세부탭을 누르면 그 부의 첫 글로 바꾸고 고른 부를 이력에 남긴다
+  function openPart(set){
+    part = set;
+    page = 0;
+    home = false;
+    history.replaceState({ stamp: null, tab: tab, page: 0, part: set }, '', location.pathname);
+    showEntry();
   }
 
   // 첫 화면에는 가장 최근 세트의 첫 편을 띄워 세트 입구에서 읽기 시작하게 한다
@@ -1264,7 +1289,7 @@
 <script src="mdview.js?v=1"></script>
 <script src="fig.js?v=1"></script>
 <script src="tabula.js?v=42"></script>
-<script src="board.js?v=28"></script>
+<script src="board.js?v=29"></script>
 <script data-goatcounter="https://bs2fob.goatcounter.com/count"
         data-goatcounter-settings='{"no_onload": true}'
         async src="//gc.zgo.at/count.js"></script>

@@ -405,7 +405,7 @@ async function clip(){
 
 function onClick(e){
   const w=e.target.closest('.bd-wr');if(w){wr.onWrite(w.dataset.w,pg,part);return;}
-  const pt=e.target.closest('[data-part]');if(pt){part=pt.dataset.part;pg=0;render();return;}
+  const pt=e.target.closest('[data-part]');if(pt){part=pt.dataset.part;pg=0;render();wr.onPart(part);return;}
   const r=e.target.closest('.bd-row');if(r){view=+r.dataset.id;mode='view';replyTo=null;render();window.scrollTo(0,0);return;}
   if(mode==='view'&&e.target.matches('.bd-att>img')){if(e.target.naturalWidth)zoomOpen(e.target);return;}
   const g=e.target.closest('[data-pg]');if(g){pg=+g.dataset.pg;render();return;}
