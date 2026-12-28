@@ -4,8 +4,8 @@ window.Hall = (function () {
   const root = document.documentElement, $ = (id) => document.getElementById(id);
   const V = '1', NO = { w: 1, 0: 2, 1: 3, 3: 4, 2: 5, tabula: 0 }, MEMO = [['비망', '비망'], ['착즙', '착즙'], ['기획', '기획'], ['용어', '용어'], ['weeks', '주차']];
   const WORDS = {
-    ko: { enter: '서고 입장', list: '목록 화면으로', back: '목록', up: '책 덮기', out: '나가기', write: '작성', search: '검색', add: '책 추가' },
-    en: { enter: 'Enter the Library', list: 'List view', back: 'Index', up: 'Close book', out: 'Leave', write: 'Write', search: 'Search', add: 'Add book' },
+    ko: { back: '목록', up: '책 덮기', out: '나가기', write: '작성', search: '검색', add: '책 추가' },
+    en: { back: 'Index', up: 'Close book', out: 'Leave', write: 'Write', search: 'Search', add: 'Add book' },
   };
   let space = null, failed = false, ticket = 0, drawn = '', open = '', where = null;
 
@@ -95,7 +95,6 @@ window.Hall = (function () {
     const memo = (sub) => button(word(sub), () => Site.go({ stamp: null, tab: 'tabula', page: 0, sub }));
     const list = [], all = Board.SUBS.map((b) => b[0]).concat('tabula');
     if (where.hall === 'home' && Site.admin()) list.push(memo('write'));
-    if (where.hall === 'home' && root.classList.contains('phone')) list.push(button(word('list'), leave));
     if (where.hall === 'room') {
       if (where.tab === 'tabula') list.push(memo('write'), memo('search'));
       else if (where.tab !== 'w' && Site.admin()) list.push(button(word('add'), () => Site.addBook(where.tab)));
@@ -155,30 +154,14 @@ window.Hall = (function () {
     $('panel').classList.remove('open');
     if (window.Space && !failed) Space.rest(true);
   }
-  function keep(v) { try { sessionStorage.setItem('bs2fob-hall', v); } catch (e) {} }
-
-  function enter() {
-    keep('1');
-    root.classList.add('hall');
-    root.classList.toggle('bare', !!Site.admin());
-    Site.go({ stamp: null, tab: 'w', page: 0, home: true, hall: 'home' });
-  }
-  function leave() {
-    keep('0');
-    plain();
-    Site.go({ stamp: null, tab: 'w', page: 0, home: true });
-  }
 
   function words() {
     if (!window.Site) return;
-    $('hall-btn').textContent = word('enter');
-    $('hall-btn').hidden = failed;
     $('hall-up').textContent = word(reading() ? 'back' : 'up');
     $('hall-out').textContent = word('out');
   }
 
   new ResizeObserver(([e]) => { if (e.target.clientHeight) root.style.setProperty('--view', e.target.clientHeight + 'px'); }).observe($('panel-body'));
-  $('hall-btn').addEventListener('click', enter);
   $('hall-up').addEventListener('click', () => { if (reading()) toList(); else enterRoom(where.tab); });
   $('hall-out').addEventListener('click', () => Site.home());
 
@@ -195,5 +178,5 @@ window.Hall = (function () {
     enterRoom(where.tab);
   }, true);
 
-  return { route, title, words, enter, broken: () => failed };
+  return { route, title, words };
 })();
