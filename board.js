@@ -80,7 +80,7 @@ async function syncShare(k){
 async function sweep(k){
   await load(k);
   const r=await gh('/contents/board/raw?ref=main&t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
-  const keep=new Set(((data[k]&&data[k].posts)||[]).flatMap(p=>(p.blocks||[]).filter(b=>b.f).map(b=>b.f)));
+  const keep=new Set(((data[k]&&data[k].posts)||[]).flatMap(files));
   for(const f of await r.json())if(f.name.startsWith(k+'-')&&!keep.has(f.path))
     await gh('/contents/'+f.path,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'게시판 첨부 삭제',sha:f.sha,branch:'main'})}).catch(()=>{});
 }
@@ -136,6 +136,9 @@ async function upload(k,id,list,start){
 }
 
 function msg(t){const m=root&&root.querySelector('.bd-msg');if(m)m.textContent=t||'';}
+// 영문판이 있는 글은 en 에 제목과 글단락을 따로 두고, 수정은 보고 있는 언어판에 한다
+function ver(p){return lang==='en'&&p.en?p.en:p;}
+function files(p){return (p.blocks||[]).concat((p.en&&p.en.blocks)||[]).filter(b=>b.f).map(b=>b.f);}
 function posts(){return (data[cur]&&data[cur].posts)||[];}
 function sorted(){const a=posts().slice().sort((x,y)=>y.id-x.id);return a.filter(p=>p.pin).concat(a.filter(p=>!p.pin));}
 
@@ -161,7 +164,7 @@ function listHtml(){
   const rows=a.slice(pg*PER,pg*PER+PER).map(p=>{
     if(w)return writeRow(p);
     const c=(p.comments||[]).length;
-    return '<tr class="bd-row'+(p.pin?' pin':'')+'" data-id="'+p.id+'"><td class="no">'+(p.pin?L('공지','Notice'):no5(p.id))+'</td><td><span class="ttl">'+esc(p.title)+'</span>'+(c?'<span class="cm">['+c+']</span>':'')+'</td><td class="dt">'+esc(p.date.slice(2,10))+'</td></tr>';
+    return '<tr class="bd-row'+(p.pin?' pin':'')+'" data-id="'+p.id+'"><td class="no">'+(p.pin?L('공지','Notice'):no5(p.id))+'</td><td><span class="ttl">'+esc(ver(p).title)+'</span>'+(c?'<span class="cm">['+c+']</span>':'')+'</td><td class="dt">'+esc(p.date.slice(2,10))+'</td></tr>';
   }).join('');
   let nav='';
   if(pc>1){nav='<div class="bd-nav">'+(pg>0?'<span data-pg="'+(pg-1)+'">'+L('이전','Prev')+'</span>':'');for(let i=0;i<pc;i++)nav+=i===pg?'<b>'+(i+1)+'</b>':'<span data-pg="'+i+'">'+(i+1)+'</span>';nav+=(pg<pc-1?'<span data-pg="'+(pg+1)+'">'+L('다음','Next')+'</span>':'')+'</div>';}
@@ -217,8 +220,8 @@ function commentsHtml(p){
 function cwHtml(re){return '<div class="bd-cw"><textarea class="bd-ct" placeholder="'+(re?L('답글 입력','Reply'):L('댓글 입력','Comment'))+'"></textarea><button class="bd-btn" data-act="csave">'+L('등록','Post')+'</button>'+(re?'<button class="bd-btn" data-act="ccancel">'+L('취소','Cancel')+'</button>':'')+'</div>';}
 function viewHtml(){
   const p=posts().find(x=>x.id===view);if(!p){if(!data[cur])return bar()+'<div class="bd-empty">…</div>';mode='list';return listHtml();}
-  return bar()+'<div class="bd-vh"><div class="bd-vt">'+esc(p.title)+'</div><div class="bd-vm"><span>'+esc(p.date)+' · '+esc(bname(cur))+'</span><button class="bd-copy" data-act="copy">'+L('URL 복사','Copy URL')+'</button></div></div>'+
-    '<div class="bd-vb">'+linkHtml(p)+(p.blocks||[]).map(b=>b.f?attHtml(b):textHtml(b.t)).join('')+'</div>'+commentsHtml(p)+
+  return bar()+'<div class="bd-vh"><div class="bd-vt">'+esc(ver(p).title)+'</div><div class="bd-vm"><span>'+esc(p.date)+' · '+esc(bname(cur))+'</span><button class="bd-copy" data-act="copy">'+L('URL 복사','Copy URL')+'</button></div></div>'+
+    '<div class="bd-vb">'+linkHtml(p)+(ver(p).blocks||[]).map(b=>b.f?attHtml(b):textHtml(b.t)).join('')+'</div>'+commentsHtml(p)+
     '<div class="bd-vf"><button class="bd-btn" data-act="list">'+L('목록','List')+'</button><span>'+(adm?'<button class="bd-btn" data-act="edit">'+L('수정','Edit')+'</button> <button class="bd-btn" data-act="del">'+L('삭제','Delete')+'</button>':'')+'</span></div><div class="bd-msg"></div>';
 }
 const CHARS=['✶','✦','✧','⛧','◅','▻','➢'];
@@ -344,13 +347,14 @@ async function savePost(){
       syncEdit();
       await load(cur);
       const p=posts().find(x=>x.id===edit.id);if(!p)throw new Error(L('원본 글이 없습니다.','Post not found.'));
-      const used=Math.max(0,...(p.blocks||[]).concat(edit.blocks).filter(b=>b.f).map(b=>+(b.f.match(/_(\d{2})(?:_[0-9a-z]+)?\.[^.]+$/)||[0,0])[1]));
+      const used=Math.max(0,...files(p).concat(files(edit)).map(f=>+(f.match(/_(\d{2})(?:_[0-9a-z]+)?\.[^.]+$/)||[0,0])[1]));
       const added=await upload(cur,edit.id,pend,used);
       const blocks=edit.blocks.filter(b=>b.f||b.t.trim()).concat(added);
-      const gone=(p.blocks||[]).filter(b=>b.f&&!blocks.some(x=>x.f===b.f)).map(b=>b.f);
+      const keep=blocks.concat((edit.en?p:p.en||{}).blocks||[]);
+      const gone=[...new Set(files(p))].filter(f=>!keep.some(x=>x.f===f));
       msg(L('저장 중','Saving'));
       const oldFiles=old?(old.blocks||[]).filter(b=>b.f).map(b=>b.f):[];
-      await saveBoard(cur,d=>{const q=d.posts.find(x=>x.id===edit.id);q.title=title;q.pin=pin;q.blocks=blocks;if(link)q.link=link;if(old)d.posts=d.posts.filter(x=>x.id!==old.id);},'게시판 글 수정 '+cur+' '+edit.id);
+      await saveBoard(cur,d=>{const q=d.posts.find(x=>x.id===edit.id);const v=edit.en?q.en:q;v.title=title;v.blocks=blocks;q.pin=pin;if(link)q.link=link;if(old)d.posts=d.posts.filter(x=>x.id!==old.id);},'게시판 글 수정 '+cur+' '+edit.id);
       for(const f of gone.concat(oldFiles))await delFile(f).catch(()=>{});
       if(old)await compact(cur);
       await sweep(cur);await syncShare(cur);
@@ -437,7 +441,7 @@ function onClick(e){
   else if(act==='list'){mode='list';view=null;render();}
   else if(act==='cancel'){pend=[];mode=edit?'view':'list';edit=null;render();}
   else if(act==='save')savePost();
-  else if(act==='edit'){const p=posts().find(x=>x.id===view);edit={id:p.id,title:p.title,pin:!!p.pin,link:p.link,blocks:JSON.parse(JSON.stringify(p.blocks||[]))};pend=[];mode='form';render();}
+  else if(act==='edit'){const p=posts().find(x=>x.id===view);edit={id:p.id,en:ver(p)===p.en,title:ver(p).title,pin:!!p.pin,link:p.link,blocks:JSON.parse(JSON.stringify(ver(p).blocks||[]))};pend=[];mode='form';render();}
   else if(act==='del')delPost();
   else if(act==='copy'){
     const u='https://bs2fob.com/s/b/'+code(cur,view)+'.html?lang='+lang;
