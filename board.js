@@ -173,6 +173,7 @@ function listHtml(){
 }
 function attHtml(b){
   const f=src(b.f),k=kindOf(b.f),nm=esc(b.name||b.f.split('/').pop());
+  if(k==='image'&&(b.cap||b.fig))return '<figure class="bd-att"'+(b.fig?' data-fig="'+esc(b.fig)+'" data-lang="'+L('ko','en')+'"':'')+'><img data-f="'+esc(b.f)+'" src="'+esc(f)+'" alt="'+esc(b.cap||'')+'" loading="lazy">'+(b.cap?'<figcaption>'+esc(b.cap)+'</figcaption>':'')+'</figure>';
   if(k==='image')return '<div class="bd-att"><img data-f="'+esc(b.f)+'" src="'+esc(f)+'" alt="'+nm+'" loading="lazy"></div>';
   if(k==='audio')return '<div class="bd-att"><audio data-f="'+esc(b.f)+'" controls preload="none" src="'+esc(f)+'"></audio><div class="bd-an">'+nm+'</div></div>';
   if(k==='pdf')return '<div class="bd-att">'+(PdfView.phone()?'<div class="bd-pdf pdf-doc" data-f="'+esc(b.f)+'" data-src="'+esc(f)+'"></div>':'<iframe class="bd-pdf" data-f="'+esc(b.f)+'" src="'+esc(f)+'#navpanes=0&view=FitH" loading="lazy" title="'+nm+'"></iframe>')+'<a class="bd-an bd-pdfl" data-f="'+esc(b.f)+'" href="'+esc(f)+'" target="_blank" rel="noopener">PDF · '+nm+' · '+L('새창열기','Open')+'</a></div>';
@@ -202,8 +203,10 @@ function zoomOpen(im){
   zoomEl.firstChild.src=im.currentSrc||im.src;zoomEl.hidden=false;
 }
 // 글단락 표식: 장 제목 '## ', 붉은 강조 {-…-}, 호박색 강조 {+…+}
+// 본문의 <인지공리04_2> 표기를 그 글로 가는 링크로 바꾼다
+function axiom(s,no){const w=(wr.write||[]).find(x=>x.no===no);return w?'<a class="xref" href="/?p='+w.stamp+'&amp;lang='+lang+'" target="_blank" rel="noopener">'+s+'</a>':s;}
 function textHtml(t){return String(t).split(/\n{2,}/).map(p=>{
-  const h=esc(p).replace(/\{-(.+?)-\}/g,'<strong class="zb">$1</strong>').replace(/\{\+(.+?)\+\}/g,'<strong class="on">$1</strong>');
+  const h=esc(p).replace(/\{-(.+?)-\}/g,'<strong class="zb">$1</strong>').replace(/\{\+(.+?)\+\}/g,'<strong class="on">$1</strong>').replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/&lt;(?:인지공리|Cognitive Axioms )(\d\d_\d)&gt;/g,axiom);
   return /^## [^\n]+$/.test(p)?'<h2>'+h.slice(3)+'</h2>':'<p>'+h.replace(/\n/g,'<br>')+'</p>';
 }).join('');}
 function bare(t){return t.replace(/^## /gm,'').replace(/\{[-+](.+?)[-+]\}/g,'$1');}
@@ -309,6 +312,7 @@ function render(){
   if(cur!=='w'&&wr.fit)wr.fit(read);
   if(mode==='form')fitAll();
   MdView.fill(root);PdfView.fill(root);
+  if(mode==='view')Fig.mount(root);
   if(adm)hydrate();
   Hall.title();
 }
@@ -499,10 +503,12 @@ function mount(el,opt){
   el.innerHTML='';el.appendChild(root);
   root.addEventListener('click',onClick);root.addEventListener('change',onChange);
   root.addEventListener('input',e=>{if(e.target.matches('textarea.sc-input'))fit(e.target);else if(e.target.matches('.bd-lurl-in'))syncRange(e.target);});
-  if(opt.open&&BOARDS.some(b=>b[0]===opt.open.room)){pickBook(opt.open.room,opt.open.part);view=opt.open.id;mode='view';edit=null;pend=[];}
+  if(opt.open&&BOARDS.some(b=>b[0]===opt.open.room)){pickBook(opt.open.room,opt.open.part);view=opt.open.id||opt.open.was;mode='view';edit=null;pend=[];settle();}
   render();
   if(cur!=='w')fetchCur();
 }
-function fetchCur(){const k=cur,done=()=>{if(k===cur&&mode!=='form')render();};load(k).then(done,done);}
+// 옮겨 온 글은 옛 스탬프(was)로 찾아 번호로 바꾼다
+function settle(){if(typeof view!=='string'||!data[cur])return;const p=posts().find(x=>x.was===view);view=p?p.id:null;}
+function fetchCur(){const k=cur,done=()=>{if(k===cur)settle();if(k===cur&&mode!=='form')render();};load(k).then(done,done);}
 window.Board={mount,setup,books,addBook,PER,SUBS,partOf};
 })();

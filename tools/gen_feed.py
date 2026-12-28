@@ -351,10 +351,60 @@ def build_share(root, post, lang):
     ])
 
 
+def moved_page(p, lang, name):
+    v = p["en"] if lang == "en" and p.get("en") else p
+    text = " ".join(b["t"] for b in v["blocks"] if b.get("t"))
+    text = re.sub(r"^## .*$|`", "", text, flags=re.M)
+    text = re.sub(r"\s+", " ", text).strip()
+    image = next((b["f"] for b in v["blocks"] if b.get("f", "").endswith(".webp") and not b.get("fig")), "apple-touch-icon.png")
+    title, desc = esc(v["title"]), esc(text[:120] + ("…" if len(text) > 120 else ""))
+    target = "/?p=%s&lang=%s" % (p["was"], lang)
+    return "\n".join([
+        "<!DOCTYPE html>",
+        '<html lang="%s">' % lang,
+        "<head>",
+        '<meta charset="UTF-8">',
+        "<title>%s — Bs2FoB</title>" % title,
+        '<meta name="description" content="%s">' % desc,
+        '<meta property="og:type" content="article">',
+        '<meta property="og:site_name" content="Bs2FoB">',
+        '<meta property="og:title" content="%s">' % title,
+        '<meta property="og:description" content="%s">' % desc,
+        '<meta property="og:url" content="%s%s">' % (SITE_URL, name),
+        '<meta property="og:image" content="%s%s">' % (SITE_URL, image),
+        '<meta http-equiv="refresh" content="0;url=%s">' % esc(target),
+        "<script>location.replace('%s');</script>" % target,
+        "</head>",
+        '<body><a href="%s">%s</a></body>' % (esc(target), title),
+        "</html>",
+        "",
+    ])
+
+
+# 연작에서 게시판으로 옮긴 글(was)의 옛 공유 주소와 옛 글 파일 주소를 새 자리로 잇는다
+def write_moved(root):
+    keep = set()
+    folder = os.path.join(root, "board")
+    for f in sorted(os.listdir(folder)):
+        if not f.endswith(".json"):
+            continue
+        for p in json.loads(read_text(root, "board/" + f)).get("posts", []):
+            if not p.get("was"):
+                continue
+            for lang in ("ko", "en"):
+                names = ["s/%s.%s.html" % (p["was"], lang)]
+                if (p.get("old") or {}).get(lang):
+                    names.append(p["old"][lang])
+                for name in names:
+                    keep.add(os.path.basename(name))
+                    write(root, name, moved_page(p, lang, name))
+    return keep
+
+
 def write_shares(root, posts):
     folder = os.path.join(root, "s")
     os.makedirs(folder, exist_ok=True)
-    keep = set()
+    keep = write_moved(root)
     for post in posts:
         if not parse_stamp(post.get("stamp")):
             continue

@@ -5,7 +5,7 @@
 <link>https://bs2fob.com/</link>
 <description>확보된 거점</description>
 <language>ko-kr</language>
-<lastBuildDate>Sat, 26 Dec 2026 22:33:00 +0900</lastBuildDate>
+<lastBuildDate>Tue, 29 Dec 2026 04:54:00 +0900</lastBuildDate>
 <atom:link href="https://bs2fob.com/feed.ko.xml" rel="self" type="application/rss+xml"/>
 <item>
 <title>거버닝과 핸들링</title>
@@ -48,13 +48,6 @@
 <guid isPermaLink="true">https://bs2fob.com/p/26w395v181_avatar.ko.html</guid>
 <pubDate>Fri, 25 Sep 2026 18:10:00 +0900</pubDate>
 <description>몸과 자의식과 2차 표상으로 산자를 가르면.. 영역이 바뀌어도 다층 제어 구조가 그대로 동작하는 것이 보인다.</description>
-</item>
-<item>
-<title>텐서와 JSON</title>
-<link>https://bs2fob.com/p/26w391v173_tensor.ko.html</link>
-<guid isPermaLink="true">https://bs2fob.com/p/26w391v173_tensor.ko.html</guid>
-<pubDate>Mon, 21 Sep 2026 17:30:00 +0900</pubDate>
-<description>축좌표계의 초점은 좌표값이다. JSON은 축명을 기준으로 좌표값을 쌍으로 엮어 나르는 그릇이다.</description>
 </item>
 <item>
 <title>동일성은 눈금이다</title>

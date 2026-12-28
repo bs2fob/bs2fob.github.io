@@ -181,7 +181,6 @@
 <li><a href="p/26w391v170_axes.ko.html">&lt;인지공리04_1&gt; 축좌표계</a> · <a href="p/26w391v170_axes.en.html" hreflang="en">&lt;Cognitive Axioms 04_1&gt; Axis Coordinate Systems</a> — 인지연산의 기본 구성 요소는 축좌표계이다. 축수·축명·단위·좌표.</li>
 <li><a href="p/26w391v171_transform.ko.html">&lt;인지공리04_2&gt; 변환의 부재</a> · <a href="p/26w391v171_transform.en.html" hreflang="en">&lt;Cognitive Axioms 04_2&gt; The Absence of Transformation</a> — 현실의 인지연산에 변환은 없다. 옮길 수 없으면 가져온다.</li>
 <li><a href="p/26w391v172_identity.ko.html">&lt;인지공리04_3&gt; 동일성은 눈금이다</a> · <a href="p/26w391v172_identity.en.html" hreflang="en">&lt;Cognitive Axioms 04_3&gt; Identity Is a Matter of Scale</a> — 수성의 궤도.. 공산품의 공차.. 어제의 나. 같다는 것은 차이가 눈금 아래에 있다는 것이다.</li>
-<li><a href="p/26w391v173_tensor.ko.html">&lt;인지공리04_4&gt; 텐서와 JSON</a> · <a href="p/26w391v173_tensor.en.html" hreflang="en">&lt;Cognitive Axioms 04_4&gt; Tensors and JSON</a> — 축좌표계의 초점은 좌표값이다. JSON은 축명을 기준으로 좌표값을 쌍으로 엮어 나르는 그릇이다.</li>
 <li><a href="p/26w395v181_avatar.ko.html">&lt;인지공리05_1&gt; 화신·핸들러·거버너</a> · <a href="p/26w395v181_avatar.en.html" hreflang="en">&lt;Cognitive Axioms 05_1&gt; Avatar, Handler, Governor</a> — 몸과 자의식과 2차 표상으로 산자를 가르면.. 영역이 바뀌어도 다층 제어 구조가 그대로 동작하는 것이 보인다.</li>
 <li><a href="p/26w395v182_trigger.ko.html">&lt;인지공리05_2&gt; 트리거 문장과 명찰</a> · <a href="p/26w395v182_trigger.en.html" hreflang="en">&lt;Cognitive Axioms 05_2&gt; The Trigger Sentence and Myeongchal</a> — 지금여기를 벗어난 적이 없다는 한 문장이 거버너를 켜고.. 켜진 거버너는 명찰로 드러난다.</li>
 <li><a href="p/26w395v183_arrival.ko.html">&lt;인지공리05_3&gt; 도달의 서사와 갈라서기</a> · <a href="p/26w395v183_arrival.en.html" hreflang="en">&lt;Cognitive Axioms 05_3&gt; Narratives of Arrival, and Where We Part</a> — 베단타.. 영지주의.. 수피즘.. 카발라.. 족첸처럼 비슷해 보이는 삼분법들이 어디서 거버너와 갈라지는가.</li>
@@ -381,12 +380,16 @@
 
   // 공유 중간 페이지(s/)가 넘겨준 ?p=스탬프&lang=언어 로 들어오면 그 글을 열고 주소창은 사이트 주소만 남긴다
   // ?b=게시판번호-글번호&lang=언어 로 들어오면 게시판 탭에서 그 글을 연다
+  // 게시판으로 옮긴 글의 옛 스탬프와 게시판 번호
+  var MOVED = { '26w391v173_0921': '1' };
   var boardOpen = null, boardShared = null, jumpId = '';
   function sharedBoard(){
     var q = new URLSearchParams(location.search), m = (q.get('b') || '').match(/^(\d)(?:b(\d+))?-(\d{5})$/);
-    if (!m) return null;
+    var was = q.get('p') || '';
+    if (!m && !MOVED[was]) return null;
     var want = q.get('lang');
     if ((want === 'ko' || want === 'en') && want !== lang) { lang = want; paintChrome(); }
+    if (!m) return { room: MOVED[was], part: '', id: 0, was: was };
     return { room: m[1], part: m[2] || '', id: +m[3] };
   }
 
@@ -1414,7 +1417,7 @@
 <script src="fig.js?v=4"></script>
 <script src="tabula.js?v=44"></script>
 <script src="pdfview.js?v=1"></script>
-<script src="board.js?v=35"></script>
+<script src="board.js?v=36"></script>
 <script src="hall.js?v=5"></script>
 <script data-goatcounter="https://bs2fob.goatcounter.com/count"
         data-goatcounter-settings='{"no_onload": true}'
