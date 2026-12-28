@@ -59,7 +59,7 @@ async function delFile(path){
   await gh('/contents/'+path,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'게시판 첨부 삭제',sha:j.sha,branch:'main'})});
 }
 function sharePage(k,p){
-  const c=code(k,p.id),txt=(p.blocks||[]).filter(b=>b.t).map(b=>b.t).join(' ').replace(/\s+/g,' ').trim(),d=esc(txt.length>120?txt.slice(0,120)+'…':txt);
+  const c=code(k,p.id),txt=(p.blocks||[]).filter(b=>b.t).map(b=>bare(b.t)).join(' ').replace(/\s+/g,' ').trim(),d=esc(txt.length>120?txt.slice(0,120)+'…':txt);
   const img=(p.blocks||[]).find(b=>b.f&&/\.(webp|png|jpe?g)$/i.test(b.f)),t=esc(p.title);
   return '<!DOCTYPE html>\n<html>\n<head>\n<meta charset="UTF-8">\n<title>'+t+' — Bs2FoB</title>\n<meta name="description" content="'+d+'">\n'+
     '<meta property="og:type" content="article">\n<meta property="og:site_name" content="Bs2FoB">\n<meta property="og:title" content="'+t+'">\n<meta property="og:description" content="'+d+'">\n'+
@@ -201,7 +201,12 @@ function zoomOpen(im){
   zoomEl.classList.remove('full');
   zoomEl.firstChild.src=im.currentSrc||im.src;zoomEl.hidden=false;
 }
-function textHtml(t){return String(t).split(/\n{2,}/).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('');}
+// 글단락 표식: 장 제목 '## ', 붉은 강조 {-…-}, 호박색 강조 {+…+}
+function textHtml(t){return String(t).split(/\n{2,}/).map(p=>{
+  const h=esc(p).replace(/\{-(.+?)-\}/g,'<strong class="zb">$1</strong>').replace(/\{\+(.+?)\+\}/g,'<strong class="on">$1</strong>');
+  return /^## [^\n]+$/.test(p)?'<h2>'+h.slice(3)+'</h2>':'<p>'+h.replace(/\n/g,'<br>')+'</p>';
+}).join('');}
+function bare(t){return t.replace(/^## /gm,'').replace(/\{[-+](.+?)[-+]\}/g,'$1');}
 function depth(p,c){let d=0,x=c;while(x.parent){x=(p.comments||[]).find(y=>y.id===x.parent);if(!x)break;d++;}return d;}
 function commentsHtml(p){
   const cs=p.comments||[],out=[];

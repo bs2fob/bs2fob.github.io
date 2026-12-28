@@ -30,6 +30,14 @@
 .bd-vm{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-family:'Courier New',monospace;font-size:12px;color:var(--text3);margin-top:8px}
 .bd-vb p{font-size:13.6px;line-height:1.45;margin-bottom:.9em;text-align:justify;text-justify:inter-character;text-align-last:left;word-break:normal;overflow-wrap:anywhere;}
 html[lang="en"] .bd-vb p{text-justify:auto}
+.bd-vb h2{font-family:NBG,'Noto Sans KR','Malgun Gothic',sans-serif;font-size:17px;font-weight:700;line-height:1.45;color:var(--text);margin:1.8em 0 .7em;word-break:keep-all}
+.bd-vb>h2:first-child{margin-top:0}
+.bd-vb .zb,.bd-vb .on{font-weight:800;font-size:1.12em}
+html[lang="ko"] .bd-vb .zb,html[lang="ko"] .bd-vb .on{white-space:nowrap}
+.bd-vb .zb{color:#ff6f61}
+.bd-vb .on{color:#ffb347}
+.bd-read .bd-vb h2{font-size:22px;margin:56px 0 16px}
+.bd-read .bd-vb>h2:first-child{margin-top:0}
 /* 잡문서고 글 보기는 인지공리 글과 같은 폭·글자로 편다 */
 .bd-read{max-width:680px;margin:0 auto}
 .bd-read .bd-vh{border-bottom:none;padding-bottom:12px;margin-bottom:28px}
