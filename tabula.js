@@ -663,6 +663,7 @@ function showSub(name){
   root.querySelectorAll('.sc-page').forEach(p=>{p.hidden=p.dataset.page!==name;});
   renderAll();
   syncAudioStop();
+  if(window.Tabula&&Tabula.onSub)Tabula.onSub(name);
   if(name!=='write')loadAllShards();
   if(name==='search')$('.sc-search').focus();
   fitAll();
@@ -1032,7 +1033,7 @@ function charsHtml(){
   return `<div class="sc-chars">${CHARS.map(c=>{const [n,t]=Array.isArray(c)?c:[c,c];return `<button class="sc-char" data-act="char" data-t="${t}">${n}</button>`;}).join('')}</div>`;
 }
 
-function mount(el){
+function mount(el,want){
   const stay=root&&root.isConnected;
   root=document.createElement('div');
   root.className='sc';
@@ -1107,7 +1108,7 @@ function mount(el){
   renderPreview();
   updateQnow();
   setSync(sync.state,sync.text);
-  showSub(stay?sub:'write');
+  showSub(want||(stay?sub:'write'));
   loadMemos();
 }
 

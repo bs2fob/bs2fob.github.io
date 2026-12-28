@@ -1,0 +1,73 @@
+/* hall.css */
+#space,#poster,#veil,#menu,#shelf-bar,.panel-bar{display:none}
+.hall-btn{display:block;margin:-8px 0 18px auto;background:none;border:1px solid #8a6630;border-radius:var(--radius-sm);color:#e8c074;font-family:'Noto Serif KR',serif;font-size:14px;padding:6px 16px;cursor:pointer}
+.hall-btn:hover{color:#fff;border-color:#f3d58c}
+.hall-btn[hidden]{display:none}
+
+html.hall{--gilt:linear-gradient(135deg,#8a5f22,#f3d58c 28%,#b17e33 52%,#f7dfa0 76%,#8a5f22)}
+.hall,.hall body{height:100%;overflow:hidden;background:#04060c}
+.hall .hall-btn,.hall .tabbar,.hall .site-sub,.hall .bd-parts,.hall [data-act="book"]{display:none}
+.hall #space{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.hall #space.drag{cursor:grabbing}
+.hall #space.hit{cursor:pointer}
+/* 3D 가 준비될 때까지 보이는 첫 장면 사진 */
+.hall #poster{display:block;position:fixed;inset:0;background:url(img/hall_ko_w.webp) center/cover;pointer-events:none;transition:opacity .6s}
+.hall[lang="en"] #poster{background-image:url(img/hall_en_w.webp)}
+.hall.live #poster{opacity:0}
+.hall.bare #poster{display:none}
+.hall #veil{display:block;position:fixed;inset:0;background:#04060c;opacity:0;pointer-events:none;transition:opacity .5s}
+.hall[data-at="list"] #veil{opacity:.25}
+.hall[data-at="read"] #veil{opacity:.72}
+
+/* 머리글. 왼쪽 표제, 가운데 시계, 오른쪽 언어·RSS·열쇠 */
+.hall .site-head{position:fixed;left:0;right:0;top:0;height:64px;margin:0;padding:0 24px;border:none;align-items:center;z-index:3;pointer-events:none}
+.hall .site-head>*{pointer-events:auto}
+.hall .head-left{flex:none}
+.hall .site-title{font-family:'Noto Serif KR',serif;font-size:27px;font-weight:600;letter-spacing:.03em;line-height:1.4;color:#f3d58c;text-shadow:0 1px 6px #000,0 0 2px #000}
+.hall .head-right{flex-direction:row-reverse;align-items:center;gap:14px}
+.hall .head-clock{display:block;top:17px;line-height:1.4;padding:3px 12px;border-radius:3px;color:#ffeec4;background:rgba(24,12,6,.62);text-shadow:0 1px 5px #000,0 0 3px #000;pointer-events:none}
+.hall .lang-switch,.hall .feed-link{background:rgba(24,12,6,.82);border-color:#8a6630;color:#e8c98a}
+.hall .lang-btn{color:#a98a55}
+.hall .lang-btn+.lang-btn{border-color:#8a6630}
+.hall .lang-btn.active{background:#4a3012;color:#ffe9b8}
+.hall .admin-btn.on{color:var(--accent);border-color:var(--accent)}
+.hall .hits{background:rgba(24,12,6,.62);border-radius:3px;padding:0 8px}
+.hall .hits[hidden]{display:none}
+
+.hall #menu{position:fixed;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:4px;padding:4px 16px;z-index:3}
+.hall #menu button{padding:9px 15px;font-family:'Noto Serif KR',serif;font-size:14px;line-height:1.4;color:#ecd9ae;border:1px solid #8a6630;border-bottom-width:2px;background:rgba(24,12,6,.86);cursor:pointer}
+.hall #menu button:hover{color:#fff;border-color:#f3d58c}
+.hall #menu button.on{color:#fff;border-color:var(--c,#f3d58c)}
+.hall-b{background:rgba(24,12,6,.86);border:1px solid #8a6630;border-radius:var(--radius-sm);color:#ecd9ae;font-family:inherit;font-size:14px;line-height:1.4;padding:6px 13px;white-space:nowrap;cursor:pointer}
+.hall-b:hover{color:#fff;border-color:#f3d58c}
+.hall #shelf-bar{position:fixed;left:0;right:0;bottom:84px;z-index:3;justify-content:center;gap:8px;pointer-events:none}
+.hall #shelf-bar>*{pointer-events:auto}
+.hall[data-at="home"] #shelf-bar,.hall[data-at="room"] #shelf-bar{display:flex}
+
+/* 금박 액자를 두른 게시판 창 */
+.hall #panel{display:none;position:fixed;left:0;right:0;margin:0 auto;top:calc(60px + 5vh);bottom:calc(62px + 5vh);width:min(980px,calc(100vw - 24px));z-index:2;background:var(--bg);border:4px solid;border-image:var(--gilt) 1;box-shadow:0 0 0 1px #2a1806,0 0 0 5px #3a1512,0 0 0 6px #b17e33,0 18px 60px #000;flex-direction:column}
+.hall #panel.open{display:flex}
+.hall .panel-bar{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--border2)}
+#hall-name{font-family:'Noto Serif KR',serif;font-size:21px;font-weight:600;line-height:1.4;color:#f3d58c}
+#hall-no{color:#a2a298;font-size:14px;line-height:1.4;margin-right:auto}
+.hall #panel-body{flex:1;min-height:0;overflow-y:auto;padding:18px 24px 32px;scrollbar-color:#6b5a3a #11110f}
+/* PDF 는 글 창보다 높지 않게 두어 도구줄부터 끝까지 한 화면에 들어오게 한다 */
+.hall .bd-pdf{height:calc(var(--view,70vh) - 56px)}
+.hall #index-view{max-width:860px;margin:0 auto}
+.hall:has(.sc-lightbox:not([hidden])) .site-head,.hall:has(.sc-lightbox:not([hidden])) #menu{visibility:hidden}
+
+@media (max-width:640px){
+  .hall #poster{background-image:url(img/hall_ko_p.webp)}
+  .hall[lang="en"] #poster{background-image:url(img/hall_en_p.webp)}
+  .hall .site-head{height:76px;padding:8px 12px 0;align-items:flex-start}
+  .hall .hits{display:none}
+  .hall .head-clock{top:48px;font-size:14px}
+  .hall #menu{gap:3px;padding:4px 8px}
+  .hall #menu button{flex:1 1 0;min-width:0;padding:11px 0;font-size:min(14px,3.15vw);text-align:center;white-space:nowrap}
+  .hall #panel{top:calc(76px + 5vh)}
+  .hall .panel-bar{padding:11px 12px;zoom:.6}
+  .hall #panel-body{padding:14px 14px 28px}
+  .hall #index-view,.hall #reader{zoom:.6}
+  .hall .bd-pdf{height:calc((var(--view,70vh) - 40px) / .6)}
+}
+@media (prefers-reduced-motion:reduce){.hall #veil,.hall #poster{transition:none}}

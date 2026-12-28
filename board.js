@@ -5,11 +5,28 @@ const REPO='https://api.github.com/repos/bs2fob/bs2fob.github.io';
 const BOARDS=[['0','상식기억','Memory'],['1','잡문서고','Essays'],['3','링크스냅','Links'],['2','자작유틸','Utils']];
 const SUBS=[['w','인지공리','Axioms']].concat(BOARDS);
 const PER=15;
-let root=null,adm='',lang='ko',cur='w',wr={},view=null,pg=0,mode='list',part='',data={},sha={},pend=[],edit=null,replyTo=null,busy=false,blobs={};
+let root=null,adm='',lang='ko',room='w',cur='w',names={},wr={},view=null,pg=0,mode='list',part='',data={},sha={},pend=[],edit=null,replyTo=null,busy=false,blobs={};
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);}
 function L(ko,en){return lang==='en'?en:ko;}
-function bname(k){const b=BOARDS.find(x=>x[0]===k);return lang==='en'?b[2]:b[1];}
+// 방마다 책이 여러 권이다. 0책은 방 이름과 방 번호를 쓰고, 1책부터 이름은 0책 파일의 books, 번호는 0b1 형식이다
+function books(r,l){
+  const b=BOARDS.find(x=>x[0]===r);
+  return [{part:'',name:l==='en'?b[2]:b[1]}].concat((names[r]||[]).map((n,i)=>({part:String(i+1),name:typeof n==='string'?n:l==='en'?n.en||n.ko:n.ko})));
+}
+function bname(k){const [r,n]=k.split('b');return (books(r,lang).find(b=>b.part===(n||''))||{name:''}).name;}
+function pickBook(r,p){room=r;part=p||'';if(r!=='w'&&!books(r).some(b=>b.part===part))part='';cur=r!=='w'&&part?r+'b'+part:r;}
+// 책은 뒤에 덧붙기만 하므로 긴 목록이 최신이다
+function learn(k,d){const a=d.books||[];if(!k.includes('b')&&a.length>=(names[k]||[]).length)names[k]=a;}
+async function setup(token){
+  adm=token||'';
+  await Promise.all(BOARDS.map(async([k])=>{const r=await fetch('board/'+k+'.json?t='+Date.now());if(r.ok)learn(k,await r.json());}).concat(adm?BOARDS.map(b=>load(b[0])):[]).map(p=>p.catch(()=>{})));
+}
+async function addBook(token,r,ko,en){
+  adm=token;
+  await saveBoard(r,d=>{const a=d.books||[],b=names[r]||[];d.books=(a.length<b.length?b:a).concat(en?{ko,en}:ko);},'책 추가 '+r);
+  names[r]=data[r].books;
+}
 function now(){const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());}
 function gh(path,opt){opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+adm,Accept:'application/vnd.github+json'},opt.headers||{});return fetch(REPO+path,opt);}
 function b64enc(s){return btoa(unescape(encodeURIComponent(s)));}
@@ -23,10 +40,10 @@ function code(k,id){return k+'-'+no5(id);}
 async function load(k){
   if(adm){
     const r=await gh('/contents/board/'+k+'.json?ref=main&t='+Date.now());
-    if(r.ok){const j=await r.json();sha[k]=j.sha;data[k]=JSON.parse(b64dec(j.content));return;}
+    if(r.ok){const j=await r.json();sha[k]=j.sha;data[k]=JSON.parse(b64dec(j.content));learn(k,data[k]);return;}
   }
   const r=await fetch('board/'+k+'.json?t='+Date.now());
-  data[k]=r.ok?await r.json():{posts:[]};
+  data[k]=r.ok?await r.json():{posts:[]};learn(k,data[k]);
 }
 
 async function putFile(path,b64,msg,s){
@@ -123,7 +140,7 @@ function posts(){return (data[cur]&&data[cur].posts)||[];}
 function sorted(){const a=posts().slice().sort((x,y)=>y.id-x.id);return a.filter(p=>p.pin).concat(a.filter(p=>!p.pin));}
 
 function bar(){
-  return adm&&mode==='list'&&cur!=='w'?'<div class="bd-bar"><button class="bd-btn" data-act="new">'+L('작성','Write')+'</button></div>':'';
+  return adm&&mode==='list'&&cur!=='w'?'<div class="bd-bar"><button class="bd-btn" data-act="book">'+L('책 추가','Add book')+'</button><button class="bd-btn" data-act="new">'+L('작성','Write')+'</button></div>':'';
 }
 // 작문 줄은 index.html 이 넘긴 글 목록이며 누르면 사이트의 글 보기로 연다
 function writeRow(p){
@@ -134,6 +151,7 @@ function writeRow(p){
 function partOf(p){return String(p.no||'').split('_')[0];}
 function parts(){return [...new Set((wr.write||[]).map(partOf))].sort((a,b)=>!a-!b||(a<b?-1:1));}
 function partsHtml(){
+  if(cur!=='w'){const a=books(room,lang);return a.length<2?'':'<div class="bd-parts">'+a.map(b=>'<button class="bd-part'+(b.part===part?' on':'')+'" data-part="'+b.part+'">'+esc(b.name)+'</button>').join('')+'</div>';}
   return '<div class="bd-parts">'+parts().map(k=>'<button class="bd-part'+(k===part?' on':'')+'" data-part="'+esc(k)+'">'+(k?L(esc(k)+'부','Part '+esc(k)):L('기타','Etc'))+'</button>').join('')+'</div>';
 }
 function listHtml(){
@@ -147,14 +165,14 @@ function listHtml(){
   }).join('');
   let nav='';
   if(pc>1){nav='<div class="bd-nav">'+(pg>0?'<span data-pg="'+(pg-1)+'">'+L('이전','Prev')+'</span>':'');for(let i=0;i<pc;i++)nav+=i===pg?'<b>'+(i+1)+'</b>':'<span data-pg="'+i+'">'+(i+1)+'</span>';nav+=(pg<pc-1?'<span data-pg="'+(pg+1)+'">'+L('다음','Next')+'</span>':'')+'</div>';}
-  return bar()+(w?partsHtml():'')+'<table class="bd-tb"><tr><th class="no">'+L('번호','No.')+'</th><th>'+L('제목','Title')+'</th><th class="dt">'+L('작성일','Date')+'</th></tr>'+
+  return bar()+partsHtml()+'<table class="bd-tb"><tr><th class="no">'+L('번호','No.')+'</th><th>'+L('제목','Title')+'</th><th class="dt">'+L('작성일','Date')+'</th></tr>'+
     (rows||'<tr><td colspan="3" class="bd-empty">'+(!w&&!data[cur]?'…':L('글이 없습니다.','No posts.'))+'</td></tr>')+'</table>'+nav+'<div class="bd-msg"></div>';
 }
 function attHtml(b){
   const f=src(b.f),k=kindOf(b.f),nm=esc(b.name||b.f.split('/').pop());
   if(k==='image')return '<div class="bd-att"><img data-f="'+esc(b.f)+'" src="'+esc(f)+'" alt="'+nm+'" loading="lazy"></div>';
   if(k==='audio')return '<div class="bd-att"><audio data-f="'+esc(b.f)+'" controls preload="none" src="'+esc(f)+'"></audio><div class="bd-an">'+nm+'</div></div>';
-  if(k==='pdf')return '<div class="bd-att"><iframe class="bd-pdf" data-f="'+esc(b.f)+'" src="'+esc(f)+'#navpanes=0&view=FitH" loading="lazy" title="'+nm+'"></iframe><a class="bd-an bd-pdfl" data-f="'+esc(b.f)+'" href="'+esc(f)+'" target="_blank" rel="noopener">PDF · '+nm+' · '+L('새창열기','Open')+'</a></div>';
+  if(k==='pdf')return '<div class="bd-att">'+(PdfView.phone()?'<div class="bd-pdf pdf-doc" data-f="'+esc(b.f)+'" data-src="'+esc(f)+'"></div>':'<iframe class="bd-pdf" data-f="'+esc(b.f)+'" src="'+esc(f)+'#navpanes=0&view=FitH" loading="lazy" title="'+nm+'"></iframe>')+'<a class="bd-an bd-pdfl" data-f="'+esc(b.f)+'" href="'+esc(f)+'" target="_blank" rel="noopener">PDF · '+nm+' · '+L('새창열기','Open')+'</a></div>';
   if(k==='md')return '<div class="bd-att"><div class="md-doc" data-f="'+esc(b.f)+'" data-src="'+esc(f)+'"></div><a class="bd-an bd-pdfl" data-f="'+esc(b.f)+'" href="'+esc(f)+'" download="'+nm+'">MD · '+nm+' · '+L('내려받기','Download')+'</a></div>';
   return '<div class="bd-att"><a class="bd-file" data-f="'+esc(b.f)+'" href="'+esc(f)+'" download="'+nm+'">'+(k==='zip'?'ZIP':L('파일','File'))+' · '+nm+' '+L('내려받기','Download')+'</a></div>';
 }
@@ -223,7 +241,7 @@ function attBar(){
 function pendHtml(){
   return pend.map((p,i)=>{
     const u=p.url,nm=esc(p.file.name);
-    const inner=p.type==='image'?'<img src="'+u+'">':p.type==='audio'?'<audio controls src="'+u+'"></audio>':p.type==='pdf'?'<iframe class="bd-pdf" src="'+u+'#navpanes=0&view=FitH"></iframe>':p.type==='md'?'<div class="md-doc" data-src="'+u+'"></div>':'<div class="bd-file">ZIP · '+nm+'</div>';
+    const inner=p.type==='image'?'<img src="'+u+'">':p.type==='audio'?'<audio controls src="'+u+'"></audio>':p.type==='pdf'?PdfView.phone()?'<div class="bd-pdf pdf-doc" data-src="'+u+'"></div>':'<iframe class="bd-pdf" src="'+u+'#navpanes=0&view=FitH"></iframe>':p.type==='md'?'<div class="md-doc" data-src="'+u+'"></div>':'<div class="bd-file">ZIP · '+nm+'</div>';
     return '<div class="bd-att bd-pend">'+inner+'<div class="bd-an">'+nm+' · '+Math.ceil(p.file.size/1024)+'KB</div><button class="bd-x" data-act="pdel" data-i="'+i+'">✕</button></div>';
   }).join('');
 }
@@ -270,7 +288,7 @@ function formHtml(){
   const isEd=!!edit,lk=(isEd&&edit.link)||{},y=ytOf(lk);
   return bar()+'<div class="sc-card bd-f"><div class="sc-stamp">'+(isEd?code(cur,edit.id):qcode(new Date()))+'</div>'+
     '<input class="bd-title" placeholder="'+L('제목','Title')+'" value="'+esc(isEd?edit.title:'')+'">'+
-    (cur==='3'?'<div class="bd-lin"><input class="bd-lname-in" placeholder="'+L('링크약칭','Link name')+'" value="'+esc(lk.name||'')+'"><input class="bd-lurl-in" placeholder="https://" value="'+esc(lk.url||'')+'"></div><div class="bd-lin bd-ytr"'+(y?' data-id="'+y.id+'"':' hidden')+'><span>'+L('재생 구간','Range')+'</span><input class="bd-yts" placeholder="'+L('시작 33:50','From 33:50')+'" value="'+(y?clock(y.start):'')+'"><span>~</span><input class="bd-yte" placeholder="'+L('끝 1:19:34','To 1:19:34')+'" value="'+(y?clock(y.end):'')+'"></div>':'')+
+    (room==='3'?'<div class="bd-lin"><input class="bd-lname-in" placeholder="'+L('링크약칭','Link name')+'" value="'+esc(lk.name||'')+'"><input class="bd-lurl-in" placeholder="https://" value="'+esc(lk.url||'')+'"></div><div class="bd-lin bd-ytr"'+(y?' data-id="'+y.id+'"':' hidden')+'><span>'+L('재생 구간','Range')+'</span><input class="bd-yts" placeholder="'+L('시작 33:50','From 33:50')+'" value="'+(y?clock(y.start):'')+'"><span>~</span><input class="bd-yte" placeholder="'+L('끝 1:19:34','To 1:19:34')+'" value="'+(y?clock(y.end):'')+'"></div>':'')+
     (isEd?'<div class="bd-eblocks">'+edBlocksHtml()+'</div>':edBox('<textarea class="sc-input bd-body" placeholder="'+L('입력..','Write..')+'"></textarea>'))+
     '<div class="bd-pends">'+pendHtml()+'</div>'+attBar()+
     '<div class="sc-row"><button class="sc-btn" data-act="save">'+L('저장','Save')+'</button><button class="sc-btn ghost" data-act="cancel">'+L('취소','Cancel')+'</button><label class="bd-pin"><input type="checkbox" class="bd-pinck"'+(isEd&&edit.pin?' checked':'')+'> '+L('공지','Notice')+'</label></div><div class="bd-msg"></div></div>';
@@ -278,12 +296,13 @@ function formHtml(){
 function render(){
   if(!root)return;
   root.innerHTML=mode==='view'?viewHtml():mode==='form'?formHtml():listHtml();
-  const read=mode==='view'&&cur==='1';
+  const read=mode==='view'&&room==='1';
   root.classList.toggle('bd-read',read);
   if(cur!=='w'&&wr.fit)wr.fit(read);
   if(mode==='form')fitAll();
-  MdView.fill(root);
+  MdView.fill(root);PdfView.fill(root);
   if(adm)hydrate();
+  Hall.title();
 }
 async function hydrate(){
   const els=[...root.querySelectorAll('[data-f]')];
@@ -293,8 +312,8 @@ async function hydrate(){
     const r=await gh('/contents/'+f+'?ref=main',{headers:{Accept:'application/vnd.github.raw'}});if(!r.ok)continue;
     const bl=await r.blob(),t={pdf:'application/pdf',webp:'image/webp',png:'image/png',jpg:'image/jpeg',mp3:'audio/mpeg',m4a:'audio/mp4',zip:'application/zip',md:'text/markdown'}[fileExt(f)]||bl.type;
     blobs[f]=URL.createObjectURL(new Blob([bl],{type:t}));
-    root.querySelectorAll('[data-f="'+f+'"]').forEach(x=>{if(x.classList.contains('md-doc')){x.dataset.src=blobs[f];return;}const a=x.tagName==='A'?'href':'src';x.setAttribute(a,blobs[f]+(x.tagName==='IFRAME'?'#navpanes=0&view=FitH':''));});
-    MdView.fill(root);
+    root.querySelectorAll('[data-f="'+f+'"]').forEach(x=>{if(x.matches('.md-doc,.pdf-doc')){x.dataset.src=blobs[f];return;}const a=x.tagName==='A'?'href':'src';x.setAttribute(a,blobs[f]+(x.tagName==='IFRAME'?'#navpanes=0&view=FitH':''));});
+    MdView.fill(root);PdfView.fill(root);
   }
 }
 function syncEdit(){if(!edit)return;root.querySelectorAll('.bd-et').forEach(t=>{edit.blocks[+t.dataset.i].t=t.value;});const ti=root.querySelector('.bd-title');if(ti)edit.title=ti.value;}
@@ -305,7 +324,7 @@ async function savePost(){
   if(!title){msg(L('제목을 넣으십시오.','Enter a title.'));return;}
   const pin=root.querySelector('.bd-pinck').checked;
   let link=null;
-  if(cur==='3'){
+  if(room==='3'){
     const n=root.querySelector('.bd-lname-in').value.trim();let u=root.querySelector('.bd-lurl-in').value.trim();
     if(u&&!/^https?:\/\//i.test(u))u='https://'+u;
     if(!u){msg(L('링크를 넣으십시오.','Enter a link.'));return;}
@@ -405,15 +424,16 @@ async function clip(){
 
 function onClick(e){
   const w=e.target.closest('.bd-wr');if(w){wr.onWrite(w.dataset.w,pg,part);return;}
-  const pt=e.target.closest('[data-part]');if(pt){part=pt.dataset.part;pg=0;render();wr.onPart(part);return;}
-  const r=e.target.closest('.bd-row');if(r){view=+r.dataset.id;mode='view';replyTo=null;render();window.scrollTo(0,0);return;}
+  const pt=e.target.closest('[data-part]');if(pt){pg=0;if(cur==='w')part=pt.dataset.part;else pickBook(room,pt.dataset.part);render();if(cur!=='w')fetchCur();wr.onPart(part);return;}
+  const r=e.target.closest('.bd-row');if(r){view=+r.dataset.id;mode='view';replyTo=null;render();window.toTop();return;}
   if(mode==='view'&&e.target.matches('.bd-att>img')){if(e.target.naturalWidth)zoomOpen(e.target);return;}
   const g=e.target.closest('[data-pg]');if(g){pg=+g.dataset.pg;render();return;}
   const a=e.target.closest('[data-act]');if(!a)return;
   const act=a.dataset.act,i=+a.dataset.i;
   if(act==='char'){const ta=a.closest('.sc-ed').querySelector('textarea'),s=ta.selectionStart,t=a.textContent;
     ta.value=ta.value.slice(0,s)+t+ta.value.slice(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=s+t.length;ta.focus();fit(ta);return;}
-  if(act==='new'){edit=null;pend=[];mode='form';render();}
+  if(act==='book')wr.onBook(room);
+  else if(act==='new'){edit=null;pend=[];mode='form';render();}
   else if(act==='list'){mode='list';view=null;render();}
   else if(act==='cancel'){pend=[];mode=edit?'view':'list';edit=null;render();}
   else if(act==='save')savePost();
@@ -446,7 +466,7 @@ function onChange(e){
     if(inp.dataset.type==='audio'&&!/^(mp3|m4a)$/.test(fileExt(f.name))){msg(L('오디오는 mp3·m4a 만 받습니다.','Audio: mp3 or m4a only.'));continue;}
     pend.push({file:f,type:inp.dataset.type,url:URL.createObjectURL(f)});
   }
-  inp.value='';root.querySelector('.bd-pends').innerHTML=pendHtml();MdView.fill(root);
+  inp.value='';root.querySelector('.bd-pends').innerHTML=pendHtml();MdView.fill(root);PdfView.fill(root);
 }
 
 // 유튜브 주소를 넣으면 재생 구간 칸을 열고 주소에 든 시각을 채운다
@@ -465,15 +485,15 @@ function mount(el,opt){
   const stay=root&&root.isConnected;
   adm=opt.admin||'';lang=opt.lang||'ko';wr=opt;
   if(!stay||(!adm&&mode==='form')){mode='list';view=null;edit=null;pend=[];replyTo=null;pg=0;}
-  if(!opt.keep||opt.sub!==cur){cur=opt.sub;mode='list';view=null;edit=null;pend=[];replyTo=null;pg=opt.page||0;part=opt.part||'';}
+  if(!opt.keep||opt.sub!==room){pickBook(opt.sub,opt.part);mode='list';view=null;edit=null;pend=[];replyTo=null;pg=opt.page||0;}
   root=document.createElement('div');root.className='bd';
   el.innerHTML='';el.appendChild(root);
   root.addEventListener('click',onClick);root.addEventListener('change',onChange);
   root.addEventListener('input',e=>{if(e.target.matches('textarea.sc-input'))fit(e.target);else if(e.target.matches('.bd-lurl-in'))syncRange(e.target);});
-  if(opt.open&&BOARDS.some(b=>b[0]===opt.open.board)){cur=opt.open.board;view=opt.open.id;mode='view';edit=null;pend=[];}
+  if(opt.open&&BOARDS.some(b=>b[0]===opt.open.room)){pickBook(opt.open.room,opt.open.part);view=opt.open.id;mode='view';edit=null;pend=[];}
   render();
-  const k=cur,done=()=>{if(k===cur&&mode!=='form')render();};
-  if(k!=='w')load(k).then(done,done);
+  if(cur!=='w')fetchCur();
 }
-window.Board={mount,PER,SUBS,partOf};
+function fetchCur(){const k=cur,done=()=>{if(k===cur&&mode!=='form')render();};load(k).then(done,done);}
+window.Board={mount,setup,books,addBook,PER,SUBS,partOf};
 })();

@@ -19,8 +19,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="post.css?v=25">
 <link rel="stylesheet" href="tabula.css?v=30">
-<link rel="stylesheet" href="board.css?v=17">
+<link rel="stylesheet" href="board.css?v=19">
 <link rel="stylesheet" href="mdview.css?v=1">
+<link rel="stylesheet" href="hall.css?v=4">
 <link rel="alternate" type="application/rss+xml" hreflang="ko" title="Bs2FoB (KO)" href="feed.ko.xml">
 <link rel="alternate" type="application/rss+xml" hreflang="en" title="Bs2FoB (EN)" href="feed.en.xml">
 <style>
@@ -73,6 +74,7 @@
 .admin-modal[hidden]{display:none}
 .admin-box{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:20px}
 .admin-box b{display:block;font-size:14px;margin-bottom:10px}
+.admin-box input+input{margin-top:8px}
 .admin-box input{width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-family:monospace;font-size:13px;padding:8px 10px}
 .admin-box .hint{font-size:11px;color:var(--text3);line-height:1.6;margin-top:8px}
 .admin-box .err{font-size:12px;color:#d9534f;margin-top:8px}
@@ -117,8 +119,24 @@
 .copy-link{flex-shrink:0;background:none;border:none;padding:0;color:var(--text3);font-family:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
 .copy-link:hover,.copy-link.done{color:var(--text2)}
 </style>
+<script>
+// 3D 서고로 열지 먼저 정한다. 공유 주소와 휴대폰은 기존 화면이고, 고른 화면은 그 창에서만 기억한다
+(function(){
+  var d = document.documentElement, pick = '', lang = '';
+  try { if (/[?&][pb]=/.test(location.search)) sessionStorage.setItem('bs2fob-hall', '0'); pick = sessionStorage.getItem('bs2fob-hall') || ''; lang = localStorage.getItem('bs2fob-lang') || ''; } catch (e) {}
+  if (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 700) d.classList.add('phone');
+  if (pick ? pick === '1' : !d.classList.contains('phone')) d.classList.add('hall');
+  d.lang = lang === 'ko' || lang === 'en' ? lang : /^ko/i.test(navigator.language || '') ? 'ko' : 'en';
+  var st = history.state, admin = false;
+  try { admin = localStorage.getItem('bs2fob-admin') && !localStorage.getItem('bs2fob-admin-off'); } catch (e) {}
+  if (admin || st && st.hall !== 'home') d.classList.add('bare');
+})();
+</script>
 </head>
 <body>
+<canvas id="space"></canvas>
+<div id="poster"></div>
+<div id="veil"></div>
 <div class="wrap">
 
   <header class="site-head">
@@ -143,6 +161,11 @@
     <div class="head-clock" id="clock"></div>
   </header>
 
+  <button class="hall-btn" id="hall-btn"></button>
+
+  <section id="panel">
+  <div class="panel-bar"><b id="hall-name"></b><span id="hall-no"></span><button class="hall-b" id="hall-up"></button><button class="hall-b" id="hall-out"></button></div>
+  <div id="panel-body">
   <div id="index-view">
     <nav class="tabbar" id="tabbar"></nav>
     <main id="list"></main>
@@ -174,6 +197,14 @@
     <section id="latest" hidden></section>
   </div>
 
+  <div id="reader" class="reader" hidden>
+    <nav class="reader-bar"><button class="back-btn" id="back"></button></nav>
+    <div id="reader-body"></div>
+    <nav class="post-nav" id="post-nav" hidden></nav>
+  </div>
+  </div>
+  </section>
+
   <div class="admin-modal" id="logout-modal" hidden>
     <div class="admin-box">
       <b>로그아웃</b>
@@ -182,6 +213,19 @@
         <button class="pg" id="logout-cancel">취소</button>
         <button class="pg" id="logout-wipe">토큰까지 지우기</button>
         <button class="pg" id="logout-ok">로그아웃</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-modal" id="book-modal" hidden>
+    <div class="admin-box">
+      <b id="book-head"></b>
+      <input id="book-name" type="text" placeholder="책 이름" autocomplete="off">
+      <input id="book-en" type="text" placeholder="영문 이름 (비우면 한글 이름)" autocomplete="off">
+      <div class="err" id="book-err" hidden></div>
+      <div class="admin-row">
+        <button class="pg" id="book-cancel">취소</button>
+        <button class="pg" id="book-ok">추가</button>
       </div>
     </div>
   </div>
@@ -199,13 +243,10 @@
     </div>
   </div>
 
-  <div id="reader" class="reader" hidden>
-    <nav class="reader-bar"><button class="back-btn" id="back"></button></nav>
-    <div id="reader-body"></div>
-    <nav class="post-nav" id="post-nav" hidden></nav>
-  </div>
 
 </div>
+<div id="shelf-bar"></div>
+<nav id="menu"></nav>
 
 <script>
 // 글을 목록 안에서 펼치고 주소는 바꾸지 않는다
@@ -246,6 +287,9 @@
   var ADMIN_OFF = 'bs2fob-admin-off';
   var deleting = {};
   var editing = null;
+  var place = '', tabSub = '';
+  function hallOn(){ return document.documentElement.classList.contains('hall'); }
+  window.toTop = function(){ if (hallOn()) document.getElementById('panel-body').scrollTop = 0; else window.scrollTo(0, 0); };
 
   document.querySelectorAll('.lang-btn').forEach(function(b){
     b.addEventListener('click', function(){ setLang(b.dataset.lang); });
@@ -253,6 +297,9 @@
   backEl.addEventListener('click', backToList);
   document.getElementById('admin-btn').addEventListener('click', adminClick);
   document.getElementById('admin-cancel').addEventListener('click', closeLogin);
+  document.getElementById('book-cancel').addEventListener('click', closeBook);
+  document.getElementById('book-ok').addEventListener('click', saveBook);
+  document.getElementById('book-modal').addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.isComposing && e.target.matches('input')) saveBook(); });
   document.getElementById('admin-ok').addEventListener('click', login);
   document.getElementById('logout-cancel').addEventListener('click', function(){ document.getElementById('logout-modal').hidden = true; });
   document.getElementById('logout-ok').addEventListener('click', function(){ logout(false); });
@@ -277,6 +324,23 @@
     apply(e.state || {});
   });
 
+  // 3D 서고(hall.js)가 쓰는 창구
+  window.Site = {
+    go: go, clear: clearView, admin: adminToken, tabs: shownTabs, tabName: tabName,
+    home: goHome, back: backToList,
+    lang: function(){ return lang; }, addBook: askBook,
+    replay: function(){ apply(history.state || {}); },
+    parts: function(){
+      var seen = {};
+      (posts || []).forEach(function(p){ if (pick(p)) seen[Board.partOf(p)] = 1; });
+      return Object.keys(seen).sort();
+    },
+    at: function(state){
+      var p = state ? state.stamp && find(state.stamp) : current && find(current);
+      return { post: !!p, editing: !!editing, part: p ? Board.partOf(p) : state ? state.part || '' : part, sub: state ? state.sub || '' : tabSub };
+    }
+  };
+
   paintChrome();
   startClock();
   loadHits();
@@ -292,18 +356,28 @@
         return new Promise(function(ok){ setTimeout(ok, Math.min(5000, 400 * Math.pow(2, n))); }).then(function(){ return loadPosts(n + 1); });
       });
   }
-  Promise.all([loadPosts(0), scripts])
+  var books = scripts.then(function(){
+    return Promise.race([Board.setup(adminToken()), new Promise(function(ok){ setTimeout(ok, 2500); })]);
+  });
+  Promise.all([loadPosts(0), books])
     .then(function(got){
+      Hall.words();
+      Tabula.onSub = function(name){
+        if (tab !== 'tabula' || place) return;
+        tabSub = name;
+        history.replaceState({ stamp: null, tab: 'tabula', page: 0, sub: name }, '', location.pathname);
+        if (hallOn()) Hall.title();
+      };
       posts = got[0];
       posts.sort(function(a, b){ return (b.stamp || '').localeCompare(a.stamp || ''); });
       var shared = sharedPost(), sb = sharedBoard();
       if (sb) {
         boardOpen = sb;
-        history.replaceState({ stamp: null, tab: sb.board, page: 0 }, '', location.pathname);
+        history.replaceState({ stamp: null, tab: sb.room, page: 0, part: sb.part }, '', location.pathname);
       } else if (shared) {
         history.replaceState({ stamp: shared.stamp, tab: DEFAULT_TAB, page: 0 }, '', location.pathname);
       } else if (!history.state) {
-        history.replaceState({ stamp: null, tab: DEFAULT_TAB, page: 0, home: true }, '', location.pathname);
+        history.replaceState({ stamp: null, tab: DEFAULT_TAB, page: 0, home: true, hall: hallOn() ? 'home' : '' }, '', location.pathname);
       }
       apply(history.state || {});
     });
@@ -312,11 +386,11 @@
   // ?b=게시판번호-글번호&lang=언어 로 들어오면 게시판 탭에서 그 글을 연다
   var boardOpen = null;
   function sharedBoard(){
-    var q = new URLSearchParams(location.search), m = (q.get('b') || '').match(/^(\d)-(\d{5})$/);
+    var q = new URLSearchParams(location.search), m = (q.get('b') || '').match(/^(\d)(?:b(\d+))?-(\d{5})$/);
     if (!m) return null;
     var want = q.get('lang');
     if ((want === 'ko' || want === 'en') && want !== lang) { lang = want; paintChrome(); }
-    return { board: m[1], id: +m[2] };
+    return { room: m[1], part: m[2] || '', id: +m[3] };
   }
 
   function sharedPost(){
@@ -471,10 +545,11 @@
     try { localStorage.setItem(STORE, next); } catch (e) {}
     cache = {};
     paintChrome();
-    apply({ stamp: current, tab: tab, page: page, home: home, keep: true });
+    apply({ stamp: current, tab: tab, page: page, part: part, home: home, keep: true, hall: place, sub: tabSub });
   }
 
   function paintChrome(){
+    if (window.Hall) Hall.words();
     document.documentElement.lang = lang;
     subEl.innerHTML = UI[lang].sub;
     backEl.textContent = UI[lang].back;
@@ -507,9 +582,31 @@
     while (pending.length) gc.count(pending.shift());
   });
 
+  // 서고에서는 3D 가 먼저 자리를 잡은 뒤 게시판 창에 그리고, 기존 화면에서는 바로 그린다
   var home = false, keep = false;
   function apply(state){
     if (!posts) return;
+    if (!hallOn()) { place = ''; render(state); return; }
+    fitViewport(0);
+    if (shownTabs().indexOf(state.tab) < 0) {
+      state = { stamp: null, tab: DEFAULT_TAB, page: 0, home: true, hall: 'home' };
+      history.replaceState(state, '', location.pathname);
+    }
+    place = state.hall || '';
+    if (place) {
+      clearView();
+      tab = state.tab; page = 0; part = ''; home = place === 'home';
+      if (home && !state.keep) count('/hall', '서고');
+    }
+    Hall.route(state, function(){ render(state); });
+  }
+
+  function clearView(){
+    editing = null; current = null;
+    listEl.innerHTML = latestEl.innerHTML = bodyEl.innerHTML = '';
+  }
+
+  function render(state){
     editing = null;
     var post = state.stamp ? find(state.stamp) : null;
     current = post ? post.stamp : null;
@@ -517,6 +614,7 @@
     page = state.page || 0;
     if (!post && !state.keep) part = state.part || '';
     home = !!state.home && !post;
+    tabSub = tab === 'tabula' ? state.sub || '' : '';
     keep = !!state.keep;
 
     fitViewport(post ? READ_WIDTH : tab === 'tabula' ? TABULA_WIDTH : 0);
@@ -530,7 +628,7 @@
       indexEl.hidden = false;
       renderList();
     }
-    window.scrollTo(0, 0);
+    toTop();
 
     if (post) {
       var v = pick(post);
@@ -545,6 +643,7 @@
   var READ_WIDTH = 500;
   var TABULA_WIDTH = 720;
   function fitViewport(width){
+    if (hallOn()) width = 0;
     var m = document.querySelector('meta[name=viewport]');
     m.content = width && screen.width < width
       ? 'width=' + width
@@ -630,9 +729,14 @@
   // 표제를 누르면 처음 들어왔을 때의 화면으로 돌아간다
   function goHome(){
     if (!posts) return;
-    if (home) { window.scrollTo(0, 0); return; }
-    history.pushState({ stamp: null, tab: DEFAULT_TAB, page: 0, home: true }, '', location.pathname);
-    apply({ stamp: null, tab: DEFAULT_TAB, page: 0, home: true });
+    if (!hallOn() && !document.documentElement.classList.contains('phone') && !Hall.broken()) { Hall.enter(); return; }
+    if (hallOn() ? place === 'home' : home) { toTop(); return; }
+    go({ stamp: null, tab: DEFAULT_TAB, page: 0, home: true, hall: hallOn() ? 'home' : '' });
+  }
+
+  function go(state){
+    history.pushState(state, '', location.pathname);
+    apply(state);
   }
 
   function goTab(t){
@@ -656,8 +760,8 @@
     latestEl.hidden = true;
     latestEl.innerHTML = '';
     renderTabs();
-    if (tab === 'tabula') { Tabula.mount(listEl); return; }
-    Board.mount(listEl, { admin: adminToken(), lang: lang, sub: tab, page: page, part: part, keep: keep, open: boardOpen, write: writings().map(writeRow), onWrite: openWrite, onPart: openPart, fit: function(on){ if (!current && tab !== 'tabula') fitViewport(on ? READ_WIDTH : 0); } });
+    if (tab === 'tabula') { Tabula.mount(listEl, tabSub); return; }
+    Board.mount(listEl, { admin: adminToken(), lang: lang, sub: tab, page: page, part: part, keep: keep, open: boardOpen, write: writings().map(writeRow), onWrite: openWrite, onPart: openPart, onBook: askBook, fit: function(on){ if (!current && tab !== 'tabula') fitViewport(on ? READ_WIDTH : 0); } });
     boardOpen = null;
     keep = true;
 
@@ -695,6 +799,7 @@
     home = false;
     history.replaceState({ stamp: null, tab: tab, page: 0, part: set }, '', location.pathname);
     showEntry();
+    if (hallOn()) Hall.title();
   }
 
   // 게시판의 작문 줄 하나
@@ -844,7 +949,29 @@
 
   function relist(){
     paintChrome();
-    if (posts) apply({ stamp: current, tab: tab, page: page, home: home, keep: true });
+    if (posts) apply({ stamp: current, tab: tab, page: page, part: part, home: home, keep: true, hall: place, sub: tabSub });
+  }
+
+  // 책 추가 창. 새 책은 그 방의 마지막 번호 다음에 붙는다
+  var bookRoom = '';
+  function askBook(r){
+    var en = lang === 'en';
+    bookRoom = r;
+    document.getElementById('book-head').textContent = tabName(r, lang) + (en ? ': add Vol. ' : ' ') + Board.books(r, lang).length + (en ? '' : '책 추가');
+    document.getElementById('book-name').value = document.getElementById('book-en').value = '';
+    document.getElementById('book-err').hidden = true;
+    document.getElementById('book-modal').hidden = false;
+    document.getElementById('book-name').focus();
+  }
+  function closeBook(){ document.getElementById('book-modal').hidden = true; }
+  function saveBook(){
+    var ok = document.getElementById('book-ok'), err = document.getElementById('book-err');
+    var ko = document.getElementById('book-name').value.trim(), en = document.getElementById('book-en').value.trim();
+    if (!ko || ok.disabled) return;
+    ok.disabled = true;
+    Board.addBook(adminToken(), bookRoom, ko, en).then(function(){ closeBook(); apply(history.state || {}); })
+      .catch(function(e){ err.textContent = e.message; err.hidden = false; })
+      .then(function(){ ok.disabled = false; });
   }
 
   function adminClick(){
@@ -1284,8 +1411,10 @@
 <script src="marked.min.js?v=15012"></script>
 <script src="mdview.js?v=1"></script>
 <script src="fig.js?v=4"></script>
-<script src="tabula.js?v=43"></script>
-<script src="board.js?v=29"></script>
+<script src="tabula.js?v=44"></script>
+<script src="pdfview.js?v=1"></script>
+<script src="board.js?v=33"></script>
+<script src="hall.js?v=4"></script>
 <script data-goatcounter="https://bs2fob.goatcounter.com/count"
         data-goatcounter-settings='{"no_onload": true}'
         async src="//gc.zgo.at/count.js"></script>
