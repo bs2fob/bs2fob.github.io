@@ -305,7 +305,6 @@
   document.getElementById('admin-token').addEventListener('keydown', function(e){ if (e.key === 'Enter') login(); });
   document.getElementById('home').addEventListener('click', goHome);
   document.addEventListener('click', playClip);
-  document.addEventListener('click', followXref);
   document.addEventListener('click', copyLink);
   document.addEventListener('click', function(e){
     var b = e.target.closest && e.target.closest('.del-link');
@@ -382,7 +381,7 @@
 
   // 공유 중간 페이지(s/)가 넘겨준 ?p=스탬프&lang=언어 로 들어오면 그 글을 열고 주소창은 사이트 주소만 남긴다
   // ?b=게시판번호-글번호&lang=언어 로 들어오면 게시판 탭에서 그 글을 연다
-  var boardOpen = null, boardShared = null;
+  var boardOpen = null, boardShared = null, jumpId = '';
   function sharedBoard(){
     var q = new URLSearchParams(location.search), m = (q.get('b') || '').match(/^(\d)(?:b(\d+))?-(\d{5})$/);
     if (!m) return null;
@@ -395,6 +394,7 @@
     var q = new URLSearchParams(location.search);
     var post = q.get('p') ? find(q.get('p')) : null;
     if (!post) return null;
+    jumpId = location.hash.slice(1);
     var want = q.get('lang');
     if ((want === 'ko' || want === 'en') && want !== lang) { lang = want; paintChrome(); }
     return post;
@@ -664,22 +664,21 @@
     return posts.filter(function(p){ return pick(p); }).reverse();
   }
 
-  // 본문의 연작 참조 링크는 읽던 자리를 두고 새 창에서 그 글의 해당 장을 연다
-  function followXref(e){
-    var a = e.target.closest && e.target.closest('a.xref');
-    if (!a || !posts) return;
-    var parts = (a.getAttribute('href') || '').split('#');
-    var name = parts[0].replace(/^.*\//, '').replace(/\.(ko|en)\.html$/, '');
-    var post = null;
-    posts.forEach(function(p){
-      ['ko', 'en'].forEach(function(l){
-        if (p[l] && p[l].file && p[l].file.indexOf(name + '.') >= 0) post = p;
-      });
-    });
-    var got = post && pick(post);
-    if (!got) return;
-    e.preventDefault();
-    window.open(got.v.file + (parts[1] ? '#' + parts[1] : ''), '_blank', 'noopener');
+  // 연작 참조 주소의 #장 으로 내려간다. 그림이 자리 잡는 동안 맞추고 읽는 사람이 손대면 멈춘다
+  function jumpTo(id){
+    var el = document.getElementById(id);
+    if (!el || !bodyEl.contains(el)) return;
+    var kinds = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    var aim = function(){ if (el.isConnected) el.scrollIntoView(); else stop(); };
+    var watch = new ResizeObserver(aim);
+    function stop(){
+      watch.disconnect();
+      kinds.forEach(function(k){ window.removeEventListener(k, stop, true); });
+    }
+    kinds.forEach(function(k){ window.addEventListener(k, stop, true); });
+    watch.observe(bodyEl);
+    setTimeout(stop, 4000);
+    aim();
   }
 
   // 작문 목록 순서대로 앞뒤 글을 잇는다
@@ -923,6 +922,11 @@
     }
     target.appendChild(node);
     Fig.mount(target);
+    if (target === bodyEl && jumpId) {
+      var id = jumpId;
+      jumpId = '';
+      requestAnimationFrame(function(){ jumpTo(id); });
+    }
     if (done) done();
   }
 
