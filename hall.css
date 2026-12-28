@@ -43,6 +43,7 @@ html.hall{--gilt:linear-gradient(135deg,#8a5f22,#f3d58c 28%,#b17e33 52%,#f7dfa0 
 
 /* 금박 액자를 두른 게시판 창 */
 .hall #panel{display:none;position:fixed;left:0;right:0;margin:0 auto;top:calc(60px + 5vh);bottom:calc(62px + 5vh);width:min(980px,calc(100vw - 24px));z-index:2;background:var(--bg);border:4px solid;border-image:var(--gilt) 1;box-shadow:0 0 0 1px #2a1806,0 0 0 5px #3a1512,0 0 0 6px #b17e33,0 18px 60px #000;flex-direction:column}
+.hall .reader-bar{display:none}
 .hall #panel.open{display:flex}
 .hall .panel-bar{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--border2)}
 #hall-name{font-family:'Noto Serif KR',serif;font-size:21px;font-weight:600;line-height:1.4;color:#f3d58c}
