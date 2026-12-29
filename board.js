@@ -32,7 +32,7 @@ function gh(path,opt){opt=opt||{};opt.headers=Object.assign({Authorization:'Bear
 function b64enc(s){return btoa(unescape(encodeURIComponent(s)));}
 function b64dec(s){return decodeURIComponent(escape(atob(s.replace(/\n/g,''))));}
 function fileExt(n){const m=n.match(/\.([^.]+)$/);return m?m[1].toLowerCase():'bin';}
-function kindOf(n){const e=fileExt(n);return /^(webp|jpg|jpeg|png|gif)$/.test(e)?'image':/^(mp3|m4a)$/.test(e)?'audio':e==='pdf'?'pdf':e==='zip'?'zip':e==='md'?'md':'file';}
+function kindOf(n){const e=fileExt(n);return /^(webp|jpg|jpeg|png|gif)$/.test(e)?'image':/^(mp3|m4a)$/.test(e)?'audio':e==='pdf'?'pdf':e==='zip'?'zip':e==='md'?'md':e==='html'?'html':'file';}
 function src(f){return blobs[f]||f;}
 function no5(id){return String(id).padStart(5,'0');}
 function code(k,id){return k+'-'+no5(id);}
@@ -59,11 +59,11 @@ async function delFile(path){
   await gh('/contents/'+path,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'게시판 첨부 삭제',sha:j.sha,branch:'main'})});
 }
 function sharePage(k,p){
-  const c=code(k,p.id),txt=(p.blocks||[]).filter(b=>b.t).map(b=>bare(b.t)).join(' ').replace(/\s+/g,' ').trim(),d=esc(txt.length>120?txt.slice(0,120)+'…':txt);
-  const img=(p.blocks||[]).find(b=>b.f&&/\.(webp|png|jpe?g)$/i.test(b.f)),t=esc(p.title);
+  const c=code(k,p.id),txt=(p.blocks||[]).filter(b=>b.t||b.desc).map(b=>bare(b.t||b.desc)).join(' ').replace(/\s+/g,' ').trim(),d=esc(txt.length>120?txt.slice(0,120)+'…':txt);
+  const img=(p.blocks||[]).map(b=>b.og||b.f).find(f=>f&&/\.(webp|png|jpe?g)$/i.test(f)),t=esc(p.title);
   return '<!DOCTYPE html>\n<html>\n<head>\n<meta charset="UTF-8">\n<title>'+t+' — Bs2FoB</title>\n<meta name="description" content="'+d+'">\n'+
     '<meta property="og:type" content="article">\n<meta property="og:site_name" content="Bs2FoB">\n<meta property="og:title" content="'+t+'">\n<meta property="og:description" content="'+d+'">\n'+
-    '<meta property="og:url" content="https://bs2fob.com/s/b/'+c+'.html">\n<meta property="og:image" content="https://bs2fob.com/'+(img?img.f:'apple-touch-icon.png')+'">\n'+
+    '<meta property="og:url" content="https://bs2fob.com/s/b/'+c+'.html">\n<meta property="og:image" content="https://bs2fob.com/'+(img||'apple-touch-icon.png')+'">\n'+
     '<script>location.replace(\'/?b='+c+'&lang=\'+(new URLSearchParams(location.search).get(\'lang\')===\'en\'?\'en\':\'ko\'));</script>\n</head>\n<body><a href="/?b='+c+'">'+t+'</a></body>\n</html>\n';
 }
 async function blobSha(s){const b=new TextEncoder().encode(s),h=new TextEncoder().encode('blob '+b.length+'\0'),a=new Uint8Array(h.length+b.length);a.set(h);a.set(b,h.length);
@@ -130,7 +130,8 @@ async function upload(k,id,list,start){
     msg(L('첨부 올리는 중','Uploading')+' '+n+' · '+p.file.name);
     await putFile(path,await toB64(blob),'게시판 첨부 '+path);
     blobs[path]=URL.createObjectURL(blob);
-    out.push({f:path,name:p.file.name,size:blob.size});
+    const q=ext==='html'?new DOMParser().parseFromString(await blob.text(),'text/html').querySelector('p'):null;
+    out.push(Object.assign({f:path,name:p.file.name,size:blob.size},q?{desc:q.textContent.trim()}:{}));
   }
   return out;
 }
@@ -138,7 +139,7 @@ async function upload(k,id,list,start){
 function msg(t){const m=root&&root.querySelector('.bd-msg');if(m)m.textContent=t||'';}
 // 영문판이 있는 글은 en 에 제목과 글단락을 따로 두고, 수정은 보고 있는 언어판에 한다
 function ver(p){return lang==='en'&&p.en?p.en:p;}
-function files(p){return (p.blocks||[]).concat((p.en&&p.en.blocks)||[]).filter(b=>b.f).map(b=>b.f);}
+function files(p){return (p.blocks||[]).concat((p.en&&p.en.blocks)||[]).flatMap(b=>[b.f,b.og]).filter(Boolean);}
 function posts(){return (data[cur]&&data[cur].posts)||[];}
 function sorted(){const a=posts().slice().sort((x,y)=>y.id-x.id);return a.filter(p=>p.pin).concat(a.filter(p=>!p.pin));}
 
@@ -177,8 +178,19 @@ function attHtml(b){
   if(k==='image')return '<div class="bd-att"><img data-f="'+esc(b.f)+'" src="'+esc(f)+'" alt="'+nm+'" loading="lazy"></div>';
   if(k==='audio')return '<div class="bd-att"><audio data-f="'+esc(b.f)+'" controls preload="none" src="'+esc(f)+'"></audio><div class="bd-an">'+nm+'</div></div>';
   if(k==='pdf')return '<div class="bd-att">'+(PdfView.phone()?'<div class="bd-pdf pdf-doc" data-f="'+esc(b.f)+'" data-src="'+esc(f)+'"></div>':'<iframe class="bd-pdf" data-f="'+esc(b.f)+'" src="'+esc(f)+'#navpanes=0&view=FitH" loading="lazy" title="'+nm+'"></iframe>')+'<a class="bd-an bd-pdfl" data-f="'+esc(b.f)+'" href="'+esc(f)+'" target="_blank" rel="noopener">PDF · '+nm+' · '+L('새창열기','Open')+'</a></div>';
+  if(k==='html')return '<iframe class="bd-html" data-f="'+esc(b.f)+'" src="'+esc(f)+'" scrolling="no" title="'+nm+'"></iframe>';
   if(k==='md')return '<div class="bd-att"><div class="md-doc" data-f="'+esc(b.f)+'" data-src="'+esc(f)+'"></div><a class="bd-an bd-pdfl" data-f="'+esc(b.f)+'" href="'+esc(f)+'" download="'+nm+'">MD · '+nm+' · '+L('내려받기','Download')+'</a></div>';
   return '<div class="bd-att"><a class="bd-file" data-f="'+esc(b.f)+'" href="'+esc(f)+'" download="'+nm+'">'+(k==='zip'?'ZIP':L('파일','File'))+' · '+nm+' '+L('내려받기','Download')+'</a></div>';
+}
+// 완성된 html 글은 파일 그대로 띄우고 창 높이만 본문에 맞춘다
+function sheetFill(){
+  root.querySelectorAll('.bd-html').forEach(fr=>{fr.onload=()=>{
+    const d=fr.contentDocument;if(!d||!d.body)return;
+    const size=()=>{const h=Math.ceil(d.body.getBoundingClientRect().height);if(h)fr.style.height=h+'px';};
+    new fr.contentWindow.ResizeObserver(size).observe(d.body);size();
+    d.addEventListener('keydown',e=>{if(e.key==='Escape')root.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));});
+    d.addEventListener('click',e=>{if(mode==='view'&&e.target.matches('img')&&e.target.naturalWidth)zoomOpen(e.target);});
+  };});
 }
 // 첨부 이미지 확대. 화면 맞춤 → 원본 크기(화면보다 클 때) → 닫기
 let zoomEl=null;
@@ -247,12 +259,13 @@ function attBar(){
     '<label class="sc-btn ghost">'+L('오디오','Audio')+'<input type="file" multiple accept=".mp3,.m4a,audio/mpeg,audio/mp4,audio/x-m4a" data-type="audio"></label>'+
     '<label class="sc-btn ghost">PDF<input type="file" multiple accept="application/pdf" data-type="pdf"></label>'+
     '<label class="sc-btn ghost">MD<input type="file" multiple accept=".md,text/markdown" data-type="md"></label>'+
+    '<label class="sc-btn ghost">HTML<input type="file" multiple accept=".html,text/html" data-type="html"></label>'+
     '<label class="sc-btn ghost">ZIP<input type="file" multiple accept=".zip,application/zip,application/x-zip-compressed" data-type="zip"></label></div>';
 }
 function pendHtml(){
   return pend.map((p,i)=>{
     const u=p.url,nm=esc(p.file.name);
-    const inner=p.type==='image'?'<img src="'+u+'">':p.type==='audio'?'<audio controls src="'+u+'"></audio>':p.type==='pdf'?PdfView.phone()?'<div class="bd-pdf pdf-doc" data-src="'+u+'"></div>':'<iframe class="bd-pdf" src="'+u+'#navpanes=0&view=FitH"></iframe>':p.type==='md'?'<div class="md-doc" data-src="'+u+'"></div>':'<div class="bd-file">ZIP · '+nm+'</div>';
+    const inner=p.type==='image'?'<img src="'+u+'">':p.type==='audio'?'<audio controls src="'+u+'"></audio>':p.type==='pdf'?PdfView.phone()?'<div class="bd-pdf pdf-doc" data-src="'+u+'"></div>':'<iframe class="bd-pdf" src="'+u+'#navpanes=0&view=FitH"></iframe>':p.type==='md'?'<div class="md-doc" data-src="'+u+'"></div>':'<div class="bd-file">'+(p.type==='html'?'HTML':'ZIP')+' · '+nm+'</div>';
     return '<div class="bd-att bd-pend">'+inner+'<div class="bd-an">'+nm+' · '+Math.ceil(p.file.size/1024)+'KB</div><button class="bd-x" data-act="pdel" data-i="'+i+'">✕</button></div>';
   }).join('');
 }
@@ -307,11 +320,12 @@ function formHtml(){
 function render(){
   if(!root)return;
   root.innerHTML=mode==='view'?viewHtml():mode==='form'?formHtml():listHtml();
-  const read=mode==='view'&&room==='1';
+  const read=mode==='view'&&room==='1',sheet=mode==='view'&&!!root.querySelector('.bd-html');
   root.classList.toggle('bd-read',read);
-  if(cur!=='w'&&wr.fit)wr.fit(read);
+  root.classList.toggle('bd-sheet',sheet);
+  if(cur!=='w'&&wr.fit)wr.fit(read&&!sheet);
   if(mode==='form')fitAll();
-  MdView.fill(root);PdfView.fill(root);
+  sheetFill();MdView.fill(root);PdfView.fill(root);
   if(mode==='view')Fig.mount(root);
   if(adm)hydrate();
   Hall.title();
@@ -322,9 +336,9 @@ async function hydrate(){
     const f=el.dataset.f;if(blobs[f])continue;
     const h=await fetch(f,{method:'HEAD'}).catch(()=>null);if(h&&h.ok)continue;
     const r=await gh('/contents/'+f+'?ref=main',{headers:{Accept:'application/vnd.github.raw'}});if(!r.ok)continue;
-    const bl=await r.blob(),t={pdf:'application/pdf',webp:'image/webp',png:'image/png',jpg:'image/jpeg',mp3:'audio/mpeg',m4a:'audio/mp4',zip:'application/zip',md:'text/markdown'}[fileExt(f)]||bl.type;
+    const bl=await r.blob(),t={pdf:'application/pdf',webp:'image/webp',png:'image/png',jpg:'image/jpeg',mp3:'audio/mpeg',m4a:'audio/mp4',zip:'application/zip',md:'text/markdown',html:'text/html'}[fileExt(f)]||bl.type;
     blobs[f]=URL.createObjectURL(new Blob([bl],{type:t}));
-    root.querySelectorAll('[data-f="'+f+'"]').forEach(x=>{if(x.matches('.md-doc,.pdf-doc')){x.dataset.src=blobs[f];return;}const a=x.tagName==='A'?'href':'src';x.setAttribute(a,blobs[f]+(x.tagName==='IFRAME'?'#navpanes=0&view=FitH':''));});
+    root.querySelectorAll('[data-f="'+f+'"]').forEach(x=>{if(x.matches('.md-doc,.pdf-doc')){x.dataset.src=blobs[f];return;}const a=x.tagName==='A'?'href':'src';x.setAttribute(a,blobs[f]+(x.matches('.bd-pdf')?'#navpanes=0&view=FitH':''));});
     MdView.fill(root);PdfView.fill(root);
   }
 }
