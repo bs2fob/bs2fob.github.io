@@ -22,34 +22,6 @@
   },
   {
    "id": 2,
-   "title": "뿌잘배좀 vs 배방몰모",
-   "date": "2026-12-29 02:52",
-   "pin": false,
-   "blocks": [
-    {
-     "f": "board/raw/1-00003_01_my8gq9eb.html",
-     "name": "뿌잘배좀_vs_배방몰모.html",
-     "size": 1789641,
-     "desc": "히키코모리는 히키.. 코모.. 리 세 조각으로 나뉜다. 히키는 동사 히쿠에서 온 조각이고 뜻은 물러남이다. 바닷물이 빠질 때.. 선수가 현역에서 물러날 때.. 하던 일에서 손을 뗄 때 일본 사람은 히쿠라고 말한다.",
-     "og": "board/raw/1-00003_03_my8gq9eb.webp"
-    }
-   ],
-   "comments": [],
-   "en": {
-    "title": "뿌잘배좀 vs 배방몰모",
-    "blocks": [
-     {
-      "f": "board/raw/1-00003_02_my8gq9eb.html",
-      "name": "ppujalbaejom_vs_baebangmolmo.html",
-      "size": 1592541,
-      "desc": "Hikikomori breaks into three pieces: hiki, komo, and ri. Hiki comes from the verb hiku, and here it means drawing back. When the tide goes out, when an athlete retires, when someone pulls out of what they were doing, a Japanese speaker says hiku.",
-      "og": "board/raw/1-00003_03_my8gq9eb.webp"
-     }
-    ]
-   }
-  },
-  {
-   "id": 3,
    "title": "텐서와 JSON",
    "date": "2026-09-21 17:30",
    "pin": false,
