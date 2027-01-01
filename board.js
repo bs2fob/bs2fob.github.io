@@ -61,7 +61,7 @@ async function delFile(path){
 function sharePage(k,p){
   const c=code(k,p.id),txt=(p.blocks||[]).filter(b=>b.t||b.desc).map(b=>bare(b.t||b.desc)).join(' ').replace(/\s+/g,' ').trim(),d=esc(txt.length>120?txt.slice(0,120)+'…':txt);
   const img=(p.blocks||[]).map(b=>b.og||b.f).find(f=>f&&/\.(webp|png|jpe?g)$/i.test(f)),t=esc(p.title);
-  return '<!DOCTYPE html>\n<html>\n<head>\n<meta charset="UTF-8">\n<title>'+t+' — Bs2FoB</title>\n<meta name="description" content="'+d+'">\n'+
+  return '<!DOCTYPE html>\n<html>\n<head>\n<meta charset="UTF-8">\n<title>'+t+' — Bs2FoB</title>\n'+(p.nx?'<meta name="robots" content="noindex">\n':'')+'<meta name="description" content="'+d+'">\n'+
     '<meta property="og:type" content="article">\n<meta property="og:site_name" content="Bs2FoB">\n<meta property="og:title" content="'+t+'">\n<meta property="og:description" content="'+d+'">\n'+
     '<meta property="og:url" content="https://bs2fob.com/s/b/'+c+'.html">\n<meta property="og:image" content="https://bs2fob.com/'+(img||'apple-touch-icon.png')+'">\n'+
     '<script>location.replace(\'/?b='+c+'&lang=\'+(new URLSearchParams(location.search).get(\'lang\')===\'en\'?\'en\':\'ko\'));</script>\n</head>\n<body><a href="/?b='+c+'">'+t+'</a></body>\n</html>\n';

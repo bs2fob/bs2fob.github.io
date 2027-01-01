@@ -1,3 +1,43 @@
 {
- "posts": []
+ "posts": [
+  {
+   "id": 1,
+   "title": "유튜브 구독 정리 확장 설치 안내",
+   "date": "2027-01-02 02:06",
+   "pin": false,
+   "nx": true,
+   "blocks": [
+    {
+     "f": "board/raw/2-00001_01_myd8vn9d.html",
+     "name": "유튜브확장_설치안내.html",
+     "size": 351460,
+     "desc": "유튜브 왼쪽 구독 목록을 폴더로 묶고.. 순서와 이름을 바꾸며.. 광고의 건너뛰기 버튼을 대신 눌러 주는 크롬 확장입니다. 내려받기부터 등록까지 그림으로 안내합니다.",
+     "og": "board/raw/2-00001_04_myd8vn9d.webp"
+    },
+    {
+     "f": "board/raw/2-00001_03_myd8vn9d.zip",
+     "name": "YT_Sub_Folder.zip",
+     "size": 11184
+    }
+   ],
+   "comments": [],
+   "en": {
+    "title": "How to Install the YouTube Subscription Organizer",
+    "blocks": [
+     {
+      "f": "board/raw/2-00001_02_myd8vn9d.html",
+      "name": "youtube_extension_install.html",
+      "size": 359911,
+      "desc": "A Chrome extension that sorts your YouTube subscriptions into folders, lets you reorder and rename channels, and presses the Skip button on ads. This guide shows how to install it.",
+      "og": "board/raw/2-00001_04_myd8vn9d.webp"
+     },
+     {
+      "f": "board/raw/2-00001_03_myd8vn9d.zip",
+      "name": "YT_Sub_Folder.zip",
+      "size": 11184
+     }
+    ]
+   }
+  }
+ ]
 }
