@@ -176,9 +176,9 @@
    "pin": false,
    "blocks": [
     {
-     "f": "board/raw/1-00004_01_mycy2u35.html",
+     "f": "board/raw/1-00004_01_mycybbkj.html",
      "name": "혜능과_타불라_라사.html",
-     "size": 1359491,
+     "size": 1268372,
      "desc": "필자는 앞 글 「용수·샹카라·천태와 인지공리」에서 불교가 아트만의 물음을 어떻게 다루었는지를 따라갔다. 한국에서 불교를 배운 사람이 그 글을 읽으면 빠진 이름 하나가 눈에 띌 것이다. 혜능이다. 한국에서 가장 큰 종단인 조계종의 조계는 혜능이 머물던 곳의 이름이고.. 그의 말을 담은 『육조단경』은 한국 선불교의 바탕이 되는 책이다.",
      "og": "board/raw/1-00004_03_mycy2u35.webp"
     }
@@ -188,9 +188,9 @@
     "title": "Huineng and the Tabula Rasa",
     "blocks": [
      {
-      "f": "board/raw/1-00004_02_mycy2u35.html",
+      "f": "board/raw/1-00004_02_mycybbkj.html",
       "name": "huineng_tabula_rasa.html",
-      "size": 1164484,
+      "size": 1074556,
       "desc": "In the last piece, \"Nagarjuna, Shankara, Tiantai, and the Cognitive Axioms,\" I followed how Buddhism dealt with the question of atman. Anyone who learned their Buddhism in Korea will notice one name missing from it: Huineng. The Jogye in the Jogye Order, Korea's largest, is the name of the place where he lived, and the Platform Sutra, which holds his words, is the book Korean Seon is built on.",
       "og": "board/raw/1-00004_03_mycy2u35.webp"
      }
