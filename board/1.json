@@ -140,6 +140,34 @@
     "ko": "p/26w391v173_tensor.ko.html",
     "en": "p/26w391v173_tensor.en.html"
    }
+  },
+  {
+   "id": 3,
+   "title": "용수·샹카라·천태와 인지공리",
+   "date": "2027-01-01 19:02",
+   "pin": false,
+   "blocks": [
+    {
+     "f": "board/raw/1-00003_01_myctqwx8.html",
+     "name": "용수_샹카라_천태와_인지공리.html",
+     "size": 1120128,
+     "desc": "인간은 엄격한 의미에서 주관만 다룰 수 있다. 여럿이 합의한 주관을 공유주관이라 하고.. 합의 가능성을 극단까지 높인 증명의 틀을 통과한 관점을 객관이라 한다. 주관이 태평양의 바닷물이라면.. 공유주관은 거기로 흘러드는 강줄기 하나이고.. 객관은 그 강에서 떠올린 물 한 바가지이다. 우파니샤드와 불교는 강이나 바가지를 살피지 않고 주관이라는 본체의 끝을 파고든 철학이다. 이 출발점을 놓치면 아트만도 공도 주관을 거치지 않은 객관 세계의 이론으로 잘못 읽게 된다.",
+     "og": "board/raw/1-00003_03_myctqwx8.webp"
+    }
+   ],
+   "comments": [],
+   "en": {
+    "title": "Nagarjuna, Shankara, Tiantai, and the Cognitive Axioms",
+    "blocks": [
+     {
+      "f": "board/raw/1-00003_02_myctqwx8.html",
+      "name": "nagarjuna_shankara_tiantai_cognitive_axioms.html",
+      "size": 931707,
+      "desc": "Strictly speaking, a human being can only ever deal with subjectivity. Subjectivity that several people have agreed on is called shared subjectivity, and a view that has passed through a framework of proof built to push the possibility of agreement as far as it will go is called objectivity. If subjectivity is the water of the Pacific, shared subjectivity is one river running into it, and objectivity is a single dipper of water scooped from that river. The Upanishads and Buddhism didn't look into the river or the dipper. They are philosophies that dug toward the far end of the main body, subjectivity itself. Miss this starting point and you'll misread both atman and emptiness as theories about an objective world that never passed through anyone's subjectivity.",
+      "og": "board/raw/1-00003_03_myctqwx8.webp"
+     }
+    ]
+   }
   }
  ]
 }
