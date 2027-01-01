@@ -71,6 +71,12 @@ html[lang="ko"] .bd-vb .zb,html[lang="ko"] .bd-vb .on{white-space:nowrap}
 .bd-pdf{display:block;width:100%;height:80vh;border:1px solid var(--border2);border-radius:4px;background:#fff}
 .pdf-doc{overflow-y:auto;background:#3a3a3a}.pdf-doc canvas{display:block;width:100%;height:auto;margin-bottom:6px;background:#fff}.pdf-wait{padding:24px;text-align:center;color:#ddd}
 .bd-pdfl{display:block;text-decoration:none}.bd-pdfl:hover{color:var(--accent)}
+.bd-vm:has(.bd-zip){align-items:center}
+.bd-vm .bd-copy{margin-left:auto}
+.bd-zip{flex:none;display:block;width:30px;margin-left:14px}
+.bd-zip svg{display:block;width:100%}
+.bd-zip:hover{filter:brightness(1.2)}
+@media (max-width:640px){.hall .bd-zip{width:46px}}
 .bd-file{display:block;font-size:14px;color:var(--accent);padding:14px 0;text-align:center;border:1px dashed var(--border2);border-radius:4px;text-decoration:none}
 .bd-file:hover{border-color:var(--accent)}
 .bd-pend{border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;background:var(--surface)}

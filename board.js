@@ -238,10 +238,13 @@ function commentsHtml(p){
   return h;
 }
 function cwHtml(re){return '<div class="bd-cw"><textarea class="bd-ct" placeholder="'+(re?L('답글 입력','Reply'):L('댓글 입력','Comment'))+'"></textarea><button class="bd-btn" data-act="csave">'+L('등록','Post')+'</button>'+(re?'<button class="bd-btn" data-act="ccancel">'+L('취소','Cancel')+'</button>':'')+'</div>';}
+const ZIP_ICON='<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1h12l6 6v18a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z" fill="#f2c14e"/><path d="M15 1l6 6h-6z" fill="#b98a1c"/><path d="M8 1v2h2v2H8v2h2v2H8v2h2" fill="none" stroke="#5a4310" stroke-width="1.6"/><path d="M1 15h20v9H1z" fill="#2c3350"/><path d="M5 17h3.6L5 22h3.6M11 16.4v6.2M14 22.6v-5.6h1.8a1.7 1.7 0 0 1 0 3.4H14" fill="none" stroke="#fff" stroke-width="1.4"/></svg>';
+function zipHtml(b){const n=esc(b.name||b.f.split('/').pop()),t=n+' '+L('내려받기','Download');return '<a class="bd-zip" data-f="'+esc(b.f)+'" href="'+esc(src(b.f))+'" download="'+n+'" title="'+t+'" aria-label="'+t+'">'+ZIP_ICON+'</a>';}
 function viewHtml(){
   const p=posts().find(x=>x.id===view);if(!p){if(!data[cur])return bar()+'<div class="bd-empty">…</div>';mode='list';return listHtml();}
-  return bar()+'<div class="bd-vh"><div class="bd-vt">'+esc(ver(p).title)+'</div><div class="bd-vm"><span>'+esc(p.date)+' · '+esc(bname(cur))+'</span><button class="bd-copy" data-act="copy">'+L('URL 복사','Copy URL')+'</button></div></div>'+
-    '<div class="bd-vb">'+linkHtml(p)+(ver(p).blocks||[]).map(b=>b.f?attHtml(b):textHtml(b.t)).join('')+'</div>'+commentsHtml(p)+
+  const blocks=ver(p).blocks||[],zips=blocks.filter(b=>b.f&&kindOf(b.f)==='zip');
+  return bar()+'<div class="bd-vh"><div class="bd-vt">'+esc(ver(p).title)+'</div><div class="bd-vm"><span>'+esc(p.date)+' · '+esc(bname(cur))+'</span><button class="bd-copy" data-act="copy">'+L('URL 복사','Copy URL')+'</button>'+zips.map(zipHtml).join('')+'</div></div>'+
+    '<div class="bd-vb">'+linkHtml(p)+blocks.filter(b=>!zips.includes(b)).map(b=>b.f?attHtml(b):textHtml(b.t)).join('')+'</div>'+commentsHtml(p)+
     '<div class="bd-vf"><button class="bd-btn" data-act="list">'+L('목록','List')+'</button><span>'+(adm?'<button class="bd-btn" data-act="edit">'+L('수정','Edit')+'</button> <button class="bd-btn" data-act="del">'+L('삭제','Delete')+'</button>':'')+'</span></div><div class="bd-msg"></div>';
 }
 const CHARS=['✶','✦','✧','⛧','◅','▻','➢'];
